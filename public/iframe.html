@@ -2,30 +2,25 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-SHE360M0YP"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
       function gtag() {
         dataLayer.push(arguments);
       }
-      gtag('js', new Date());
-      gtag('config', 'G-SHE360M0YP');
+      ((window.dataLayer = window.dataLayer || []), gtag('js', new Date()), gtag('config', 'G-SHE360M0YP'));
     </script>
     <script
       async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6640595376330309"
       crossorigin="anonymous"
     ></script>
-
     <title>PeteZah | Iframe</title>
     <link rel="icon" type="icon/x-icon" href="/storage/images/logo-png-removebg-preview.png" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
     <meta name="description" content="Pete Zah, game on" />
     <meta name="keywords" content="Proxy, Unblocker, Pete Zah Unblocker, Pete Zah Games, Pete Zah" />
-
     <style>
       body {
         display: flex;
@@ -34,12 +29,11 @@
         height: 100vh;
         margin: 0;
         background-color: #0a1d37;
-        color: white;
-        font-family: 'Poppins', sans-serif;
+        color: #fff;
+        font-family: Poppins, sans-serif;
         padding: 0;
         overflow: hidden;
       }
-
       .god-rays {
         position: fixed;
         top: 0;
@@ -73,7 +67,6 @@
         pointer-events: none;
         z-index: -1;
       }
-
       .god-rays::after {
         content: '';
         position: absolute;
@@ -84,7 +77,6 @@
         background-attachment: fixed;
         mix-blend-mode: difference;
       }
-
       .container-iframe {
         display: flex;
         flex-direction: column;
@@ -93,7 +85,6 @@
         width: 90vw;
         z-index: 99;
       }
-
       .iframe-container {
         position: relative;
         border-radius: 20px;
@@ -104,7 +95,6 @@
         border: 4px solid #1a2332;
         background-color: #000;
       }
-
       .iframe-wrapper {
         position: absolute;
         top: 0;
@@ -114,7 +104,6 @@
         transform-origin: 0 0;
         transition: transform 0.2s ease;
       }
-
       iframe {
         width: 100%;
         height: 100%;
@@ -123,7 +112,6 @@
         display: block;
         border-radius: 16px;
       }
-
       .controls-wrapper {
         position: absolute;
         bottom: 20px;
@@ -133,14 +121,12 @@
         justify-content: space-between;
         pointer-events: none;
       }
-
       .controls-left,
       .controls-right {
         display: flex;
         gap: 10px;
         pointer-events: auto;
       }
-
       .control-btn {
         width: 40px;
         height: 40px;
@@ -156,12 +142,10 @@
         transition: all 0.3s ease;
         backdrop-filter: blur(10px);
       }
-
       .control-btn:hover {
         background-color: rgba(40, 50, 70, 0.95);
         transform: scale(1.05);
       }
-
       .ad-container {
         margin-top: 10px;
         width: 728px;
@@ -174,7 +158,6 @@
   </head>
   <body>
     <div class="god-rays"></div>
-
     <div class="container-iframe header-text">
       <div class="iframe-container">
         <div class="iframe-wrapper" id="iframeWrapper">
@@ -182,7 +165,7 @@
         </div>
         <div class="controls-wrapper">
           <div class="controls-left">
-            <div class="control-btn" onclick="window.open(document.getElementById('myIframe').src, '_blank')">
+            <div class="control-btn" onclick='window.open(document.getElementById("myIframe").src,"_blank")'>
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="18"
@@ -258,18 +241,11 @@
       </div>
       <div class="ad-container">
         <script>
-          atOptions = {
-            key: '5aed292251276d82b269fc3b8ecc354d',
-            format: 'iframe',
-            height: 90,
-            width: 728,
-            params: {}
-          };
+          atOptions = { key: '5aed292251276d82b269fc3b8ecc354d', format: 'iframe', height: 90, width: 728, params: {} };
         </script>
         <script src="https://www.highperformanceformat.com/5aed292251276d82b269fc3b8ecc354d/invoke.js"></script>
       </div>
     </div>
-
     <script
       async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6640595376330309"
@@ -286,83 +262,50 @@
     <script>
       (adsbygoogle = window.adsbygoogle || []).push({});
     </script>
-
     <script>
-      const queryString = window.location.search;
-      const urlParams = new URLSearchParams(queryString);
+      const queryString = window.location.search,
+        urlParams = new URLSearchParams(queryString);
       let url = urlParams.get('url');
-
-      if (url && window.location.hash) {
-        url = url + window.location.hash;
-      }
-
+      url && window.location.hash && (url += window.location.hash);
       const iframe = document.getElementById('myIframe');
-
-      if (url) {
-        iframe.src = url;
-        history.replaceState(null, '', window.location.pathname);
-      } else {
-        const savedUrl = localStorage.getItem('iframeUrl');
-        if (savedUrl) {
-          iframe.src = savedUrl;
-        } else {
-          console.error('No URL parameter provided and no saved URL found.');
-        }
+      if (url) ((iframe.src = url), history.replaceState(null, '', window.location.pathname));
+      else {
+        const e = localStorage.getItem('iframeUrl');
+        e ? (iframe.src = e) : console.error('No URL parameter provided and no saved URL found.');
       }
-
       let currentZoom = 1;
-
-      window.performZoomIn = function () {
-        const wrapper = document.getElementById('iframeWrapper');
-        const container = document.querySelector('.iframe-container');
-        if (!wrapper || !container) return;
-
+      ((window.performZoomIn = function () {
+        const e = document.getElementById('iframeWrapper'),
+          r = document.querySelector('.iframe-container');
+        if (!e || !r) return;
         currentZoom = Math.min(currentZoom + 0.25, 2);
-
-        const newWidth = container.offsetWidth / currentZoom;
-        const newHeight = container.offsetHeight / currentZoom;
-
-        wrapper.style.transform = `scale(${currentZoom})`;
-        wrapper.style.width = newWidth + 'px';
-        wrapper.style.height = newHeight + 'px';
-
-        container.style.overflow = 'auto';
-      };
-
-      window.performZoomOut = function () {
-        const wrapper = document.getElementById('iframeWrapper');
-        const container = document.querySelector('.iframe-container');
-        if (!wrapper || !container) return;
-
-        currentZoom = Math.max(currentZoom - 0.25, 0.5);
-
-        const newWidth = container.offsetWidth / currentZoom;
-        const newHeight = container.offsetHeight / currentZoom;
-
-        wrapper.style.transform = `scale(${currentZoom})`;
-        wrapper.style.width = newWidth + 'px';
-        wrapper.style.height = newHeight + 'px';
-
-        if (currentZoom === 1) {
-          container.style.overflow = 'hidden';
-        }
-      };
-
-      window.performFullscreen = function () {
-        const container = document.querySelector('.iframe-container');
-        if (!container) return;
-
-        if (document.fullscreenElement) {
-          document.exitFullscreen();
-        } else {
-          container.requestFullscreen().catch((err) => {
-            console.error('Fullscreen error:', err);
-          });
-        }
-      };
+        const o = r.offsetWidth / currentZoom,
+          t = r.offsetHeight / currentZoom;
+        ((e.style.transform = `scale(${currentZoom})`), (e.style.width = o + 'px'), (e.style.height = t + 'px'), (r.style.overflow = 'auto'));
+      }),
+        (window.performZoomOut = function () {
+          const e = document.getElementById('iframeWrapper'),
+            r = document.querySelector('.iframe-container');
+          if (!e || !r) return;
+          currentZoom = Math.max(currentZoom - 0.25, 0.5);
+          const o = r.offsetWidth / currentZoom,
+            t = r.offsetHeight / currentZoom;
+          ((e.style.transform = `scale(${currentZoom})`),
+            (e.style.width = o + 'px'),
+            (e.style.height = t + 'px'),
+            1 === currentZoom && (r.style.overflow = 'hidden'));
+        }),
+        (window.performFullscreen = function () {
+          const e = document.querySelector('.iframe-container');
+          e &&
+            (document.fullscreenElement
+              ? document.exitFullscreen()
+              : e.requestFullscreen().catch((e) => {
+                  console.error('Fullscreen error:', e);
+                }));
+        }));
     </script>
     <script type="text/javascript" src="//www.highperformanceformat.com/fee48967b89db2d0bd32a6c670ffa744/invoke.js"></script>
-
     <script src="/storage/js/settings.js"></script>
   </body>
 </html>

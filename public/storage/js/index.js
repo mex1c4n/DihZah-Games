@@ -7,11 +7,9 @@ const sidebar = document.querySelector('.sidebar'),
   widgetButton = document.querySelector('.widget-button'),
   widgetPopup = document.querySelector('.widget-popup'),
   widgetOptions = document.querySelectorAll('.widget-option');
-
 function isMobile() {
   return window.innerWidth <= 1024;
 }
-
 if ((location.pathname.endsWith('index.html') && '#blank' === location.hash) || location.href.endsWith('#blank')) {
   const e = window.open(),
     t = e.document.createElement('iframe');
@@ -23,70 +21,38 @@ if ((location.pathname.endsWith('index.html') && '#blank' === location.hash) || 
     e.document.body.appendChild(t),
     (window.location = 'about:blank'));
 }
-
-if (!isMobile()) {
-  sidebar.classList.add('collapsed');
-  mainContent.classList.remove('sidebar-expanded');
-} else {
-  sidebar.classList.add('mobile-hidden');
-}
-
 function handleToggle() {
-  if (isMobile()) {
-    sidebar.classList.toggle('mobile-hidden');
-    sidebar.classList.toggle('mobile-visible');
-  } else {
-    sidebar.classList.toggle('collapsed');
-    mainContent.classList.toggle('sidebar-expanded');
-  }
+  isMobile()
+    ? (sidebar.classList.toggle('mobile-hidden'), sidebar.classList.toggle('mobile-visible'))
+    : (sidebar.classList.toggle('collapsed'), mainContent.classList.toggle('sidebar-expanded'));
 }
-
-sidebarToggler.addEventListener('click', handleToggle);
-if (menuToggler) {
-  menuToggler.addEventListener('click', handleToggle);
-}
-
 let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    if (isMobile()) {
-      sidebar.classList.remove('collapsed');
-      mainContent.classList.remove('sidebar-expanded');
-      if (!sidebar.classList.contains('mobile-visible')) {
-        sidebar.classList.add('mobile-hidden');
-      }
-    } else {
-      sidebar.classList.remove('mobile-hidden', 'mobile-visible');
-      if (!sidebar.classList.contains('collapsed')) {
-        sidebar.classList.add('collapsed');
-      }
-    }
-  }, 250);
-});
-
-function updateActiveNavLink(src) {
-  let found = false;
-  navLinks.forEach((link) => {
-    const linkSrc = link.getAttribute('data-src');
-    if (src.includes(linkSrc) || linkSrc === src) {
-      link.classList.add('active');
-      found = true;
-    } else {
-      link.classList.remove('active');
-    }
+function updateActiveNavLink(e) {
+  let t = !1;
+  navLinks.forEach((i) => {
+    const s = i.getAttribute('data-src');
+    e.includes(s) || s === e ? (i.classList.add('active'), (t = !0)) : i.classList.remove('active');
   });
 }
-
-if (mainFrame) {
-  mainFrame.addEventListener('load', () => {
-    const currentSrc = mainFrame.getAttribute('src');
-    if (currentSrc) {
-      updateActiveNavLink(currentSrc);
-    }
-  });
-}
-
+(isMobile() ? sidebar.classList.add('mobile-hidden') : (sidebar.classList.add('collapsed'), mainContent.classList.remove('sidebar-expanded')),
+  sidebarToggler.addEventListener('click', handleToggle),
+  menuToggler && menuToggler.addEventListener('click', handleToggle),
+  window.addEventListener('resize', () => {
+    (clearTimeout(resizeTimer),
+      (resizeTimer = setTimeout(() => {
+        isMobile()
+          ? (sidebar.classList.remove('collapsed'),
+            mainContent.classList.remove('sidebar-expanded'),
+            sidebar.classList.contains('mobile-visible') || sidebar.classList.add('mobile-hidden'))
+          : (sidebar.classList.remove('mobile-hidden', 'mobile-visible'),
+            sidebar.classList.contains('collapsed') || sidebar.classList.add('collapsed'));
+      }, 250)));
+  }),
+  mainFrame &&
+    mainFrame.addEventListener('load', () => {
+      const e = mainFrame.getAttribute('src');
+      e && updateActiveNavLink(e);
+    }));
 class TxtType {
   constructor(e, t, i) {
     ((this.toRotate = t),
@@ -110,8 +76,7 @@ class TxtType {
       setTimeout(() => this.tick(), i));
   }
 }
-
-document.addEventListener('DOMContentLoaded', () => {
+(document.addEventListener('DOMContentLoaded', () => {
   const e = document.getElementsByClassName('typewrite');
   for (let t = 0; t < e.length; t++) {
     const i = e[t].getAttribute('data-type'),
@@ -119,51 +84,32 @@ document.addEventListener('DOMContentLoaded', () => {
     i && new TxtType(e[t], JSON.parse(i), s);
   }
   const t = document.createElement('style');
-  t.innerHTML = '.typewrite > .wrap { border-right: 0.06em solid #a04cff}';
-  document.body.appendChild(t);
-  
-  if (navLinks.length > 0) {
-    const initialSrc = mainFrame.getAttribute('src');
-    if (initialSrc) {
-      updateActiveNavLink(initialSrc);
-    } else {
-      navLinks[0].classList.add('active');
-    }
+  if (((t.innerHTML = '.typewrite > .wrap { border-right: 0.06em solid #a04cff}'), document.body.appendChild(t), navLinks.length > 0)) {
+    const e = mainFrame.getAttribute('src');
+    e ? updateActiveNavLink(e) : navLinks[0].classList.add('active');
   }
-});
-
-navLinks.forEach((e) => {
-  e.addEventListener('click', (t) => {
-    t.preventDefault();
-    const i = e.getAttribute('data-src');
-    if (i) {
-      mainFrame.src = i;
-      navLinks.forEach((link) => link.classList.remove('active'));
-      e.classList.add('active');
-    }
-  });
-});
-
-widgetButton.addEventListener('click', () => {
-  widgetPopup.classList.toggle('show');
-});
-
-widgetOptions.forEach((e) => {
-  e.addEventListener('click', () => {
-    const t = e.getAttribute('data-src');
-    if (t) {
-      mainFrame.src = t;
-    }
-    widgetPopup.classList.remove('show');
-  });
-});
-
-document.addEventListener('click', (e) => {
-  widgetButton.contains(e.target) || widgetPopup.contains(e.target) || widgetPopup.classList.remove('show');
-});
-
-window.addEventListener('message', (e) => {
-  e.origin === window.location.origin &&
-    (('login_success' !== e.data.type && 'signup_success' !== e.data.type) || (mainFrame.src = 'pages/settings/p2.html'),
-    'logout' === e.data.type && (mainFrame.src = 'pages/settings/p.html'));
-});
+}),
+  navLinks.forEach((e) => {
+    e.addEventListener('click', (t) => {
+      t.preventDefault();
+      const i = e.getAttribute('data-src');
+      i && ((mainFrame.src = i), navLinks.forEach((e) => e.classList.remove('active')), e.classList.add('active'));
+    });
+  }),
+  widgetButton.addEventListener('click', () => {
+    widgetPopup.classList.toggle('show');
+  }),
+  widgetOptions.forEach((e) => {
+    e.addEventListener('click', () => {
+      const t = e.getAttribute('data-src');
+      (t && (mainFrame.src = t), widgetPopup.classList.remove('show'));
+    });
+  }),
+  document.addEventListener('click', (e) => {
+    widgetButton.contains(e.target) || widgetPopup.contains(e.target) || widgetPopup.classList.remove('show');
+  }),
+  window.addEventListener('message', (e) => {
+    e.origin === window.location.origin &&
+      (('login_success' !== e.data.type && 'signup_success' !== e.data.type) || (mainFrame.src = 'pages/settings/p2.html'),
+      'logout' === e.data.type && (mainFrame.src = 'pages/settings/p.html'));
+  }));

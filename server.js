@@ -35,7 +35,8 @@ import { signinHandler } from './server/api/signin.js';
 import { signupHandler } from './server/api/signup.js';
 import db from './server/db.js';
 import setupExternalApis from './external-apis.js';
-import { blockIPKernel } from './xdp-integration.js';
+import { blockIPKernel } from './xdp-integration.js'
+import setupFontObfuscation from './font-obfuscation-setup.js';
 
 const { createBareServer } = bareServerPkg;
 
@@ -729,103 +730,113 @@ app.use(compression({ level: 6, threshold: 1024 }));
 const fileManifest = new Map();
 const processedHtmlCache = new Map();
 
-
 const MAX_HTML_CACHE = 100;
 const MAX_FILE_MANIFEST = 1000;
 
+const OBFUSCATION_EXCLUSIONS = [
+  '/storage/css/font-obfuscation.css',
+  '/storage/js/font-obfuscation-runtime.js'
+];
 
 function generateObfuscatedPath(originalPath) {
- if (!originalPath.startsWith('/storage/js/') && !originalPath.startsWith('/storage/css/')) {
-   return originalPath;
- }
+  if (OBFUSCATION_EXCLUSIONS.includes(originalPath)) {
+    return originalPath;
+  }
 
+  if (!originalPath.startsWith('/storage/js/') && !originalPath.startsWith('/storage/css/')) {
+    return originalPath;
+  }
 
- if (fileManifest.has(originalPath)) return fileManifest.get(originalPath);
+  if (fileManifest.has(originalPath)) return fileManifest.get(originalPath);
 
+  if (fileManifest.size > MAX_FILE_MANIFEST) {
+    const firstKey = fileManifest.keys().next().value;
+    fileManifest.delete(firstKey);
+  }
 
- if (fileManifest.size > MAX_FILE_MANIFEST) {
-   const firstKey = fileManifest.keys().next().value;
-   fileManifest.delete(firstKey);
- }
+  const hash = createHash('sha256')
+    .update(originalPath + TOKEN_SECRET)
+    .digest('hex')
+    .slice(0, 16);
+  const ext = path.extname(originalPath);
+  const dir = path.dirname(originalPath);
+  const obfuscated = `${dir}/${hash}${ext}`;
 
+  fileManifest.set(originalPath, obfuscated);
+  fileManifest.set(obfuscated, originalPath);
 
- const hash = createHash('sha256')
-   .update(originalPath + TOKEN_SECRET)
-   .digest('hex')
-   .slice(0, 16);
- const ext = path.extname(originalPath);
- const dir = path.dirname(originalPath);
- const obfuscated = `${dir}/${hash}${ext}`;
-
-
- fileManifest.set(originalPath, obfuscated);
- fileManifest.set(obfuscated, originalPath);
-
-
- return obfuscated;
+  return obfuscated;
 }
 
-
 app.use((req, res, next) => {
- const original = fileManifest.get(req.path);
- if (original) {
-   req.url = original;
- }
- next();
+  const original = fileManifest.get(req.path);
+  if (original) {
+    req.url = original;
+  }
+  next();
 });
 
-
 app.use((req, res, next) => {
- let filePath;
+  let filePath;
 
+  if (req.path === '/' || req.path === '') {
+    filePath = path.join(__dirname, publicPath, 'index.html');
+  } else if (req.path.endsWith('.html')) {
+    filePath = path.join(__dirname, publicPath, req.path);
+  } else {
+    return next();
+  }
 
- if (req.path === '/' || req.path === '') {
-   filePath = path.join(__dirname, publicPath, 'index.html');
- } else if (req.path.endsWith('.html')) {
-   filePath = path.join(__dirname, publicPath, req.path);
- } else {
-   return next();
- }
+  if (!fs.existsSync(filePath)) return next();
 
+  const stat = fs.statSync(filePath);
+  const cacheKey = `${filePath}:${stat.mtimeMs}`;
 
- if (!fs.existsSync(filePath)) return next();
+  if (processedHtmlCache.has(cacheKey)) {
+    return res.type('html').send(processedHtmlCache.get(cacheKey));
+  }
 
+  if (processedHtmlCache.size > MAX_HTML_CACHE) {
+    const firstKey = processedHtmlCache.keys().next().value;
+    processedHtmlCache.delete(firstKey);
+  }
 
- const stat = fs.statSync(filePath);
- const cacheKey = `${filePath}:${stat.mtimeMs}`;
+  fs.readFile(filePath, 'utf8', (err, data) => {
+    if (err) return next();
 
+    let processed = data.replace(/\/?storage\/(js|css)\/([^"'\s<>]+\.(js|css))/g, (match, type, file) => {
+      const fullPath = `/storage/${type}/${file}`;
+      return generateObfuscatedPath(fullPath);
+    });
 
- if (processedHtmlCache.has(cacheKey)) {
-   return res.type('html').send(processedHtmlCache.get(cacheKey));
- }
+    const fontObfuscationInjection = `
+  <link rel="stylesheet" href="/storage/css/font-obfuscation.css">
+  <script>
+    window.FONT_OBFUSCATION_CONFIG = {
+      enabled: true,
+      defaultFont: 'plusjakartasans',
+      obfuscatePlaceholders: true
+    };
+  </script>
+  <script src="/storage/js/font-obfuscation-runtime.js"></script>`;
 
+    if (processed.includes('</head>')) {
+      processed = processed.replace('</head>', `${fontObfuscationInjection}\n</head>`);
+    } else if (processed.includes('<head>')) {
+      processed = processed.replace('<head>', `<head>${fontObfuscationInjection}`);
+    } else {
+      processed = `<!DOCTYPE html><html><head>${fontObfuscationInjection}</head><body>${processed}</body></html>`;
+    }
 
- if (processedHtmlCache.size > MAX_HTML_CACHE) {
-   const firstKey = processedHtmlCache.keys().next().value;
-   processedHtmlCache.delete(firstKey);
- }
-
-
- fs.readFile(filePath, 'utf8', (err, data) => {
-   if (err) return next();
-
-
-   const processed = data.replace(/\/?storage\/(js|css)\/([^"'\s<>]+\.(js|css))/g, (match, type, file) => {
-     const fullPath = `/storage/${type}/${file}`;
-     return generateObfuscatedPath(fullPath);
-   });
-
-
-   processedHtmlCache.set(cacheKey, processed);
-   res.type('html').send(processed);
- });
+    processedHtmlCache.set(cacheKey, processed);
+    res.type('html').send(processed);
+  });
 });
-
 
 console.log('[OBFUSCATION] Middleware loaded');
 
-
 app.use(express.static(publicPath));
+setupFontObfuscation(app, publicPath);
 app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
 app.use(
  '/storage/data',

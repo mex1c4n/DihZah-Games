@@ -1,242 +1,181 @@
 let apps = [],
   currentAppId = null;
-
 function getCustomApps() {
-  const stored = localStorage.getItem('customApps');
-  return stored ? JSON.parse(stored) : [];
+  const e = localStorage.getItem('customApps');
+  return e ? JSON.parse(e) : [];
 }
-
-function saveCustomApps(customApps) {
-  localStorage.setItem('customApps', JSON.stringify(customApps));
+function saveCustomApps(e) {
+  localStorage.setItem('customApps', JSON.stringify(e));
 }
-
 function getFavorites() {
-  const stored = localStorage.getItem('favoriteApps');
-  return stored ? JSON.parse(stored) : [];
+  const e = localStorage.getItem('favoriteApps');
+  return e ? JSON.parse(e) : [];
 }
-
-function saveFavorites(favorites) {
-  localStorage.setItem('favoriteApps', JSON.stringify(favorites));
+function saveFavorites(e) {
+  localStorage.setItem('favoriteApps', JSON.stringify(e));
 }
-
-function generateAppId(app) {
-  return `${app.label}-${app.url}`.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+function generateAppId(e) {
+  return `${e.label}-${e.url}`.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
 }
-
 function getHiddenApps() {
-  const stored = localStorage.getItem('hiddenApps');
-  return stored ? JSON.parse(stored) : [];
+  const e = localStorage.getItem('hiddenApps');
+  return e ? JSON.parse(e) : [];
 }
-
-function saveHiddenApps(hiddenApps) {
-  localStorage.setItem('hiddenApps', JSON.stringify(hiddenApps));
+function saveHiddenApps(e) {
+  localStorage.setItem('hiddenApps', JSON.stringify(e));
 }
-
 function loadApps() {
-  const container = document.getElementById('imageContainer');
-  const appElements = container.querySelectorAll('.image-item');
-
-  apps = Array.from(appElements).map(element => {
-    const labelEl = element.getElementsByClassName('label')[0];
-    const label = labelEl ? labelEl.textContent.trim() : '';
-    const link = element.querySelector('a');
-    const img = element.querySelector('img');
-    const url = link ? link.getAttribute('href') : '';
-    const imageUrl = img ? img.getAttribute('src') : '';
-    return {
-      label: label,
-      url: url,
-      imageUrl: imageUrl,
-      isCustom: false,
-      id: generateAppId({ label, url })
-    };
+  const e = document.getElementById('imageContainer').querySelectorAll('.image-item');
+  apps = Array.from(e).map((e) => {
+    const t = e.getElementsByClassName('label')[0],
+      n = t ? t.textContent.trim() : '',
+      p = e.querySelector('a'),
+      s = e.querySelector('img'),
+      a = p ? p.getAttribute('href') : '';
+    return { label: n, url: a, imageUrl: s ? s.getAttribute('src') : '', isCustom: !1, id: generateAppId({ label: n, url: a }) };
   });
-
-  const customApps = getCustomApps();
-  apps = [...customApps, ...apps];
-
-  const hiddenApps = getHiddenApps();
-  apps = apps.filter(a => !hiddenApps.includes(a.id));
-
-  displayApps(apps);
+  const t = getCustomApps();
+  apps = [...t, ...apps];
+  const n = getHiddenApps();
+  ((apps = apps.filter((e) => !n.includes(e.id))), displayApps(apps));
 }
-
-function displayApps(appsList) {
-  const container = document.getElementById('imageContainer');
-  container.innerHTML = '';
-  const fragment = document.createDocumentFragment();
-  const favorites = getFavorites();
-
-  appsList.sort((a, b) => {
-    const aFav = favorites.includes(a.id);
-    const bFav = favorites.includes(b.id);
-    if (aFav && !bFav) return -1;
-    if (!aFav && bFav) return 1;
-    return 0;
-  });
-
-  appsList.forEach(app => {
-    const div = document.createElement('div');
-    div.className = 'image-item';
-    div.setAttribute('data-label', app.label);
-    div.setAttribute('data-id', app.id);
-    if (favorites.includes(app.id)) div.classList.add('favorited');
-
-    div.innerHTML = `
-      <a href="${app.url}" class="app-link" data-url="${app.url}">
-        <img src="${app.imageUrl}" alt="${app.label}" loading="lazy" decoding="async">
-        <div class="label">${app.label}</div>
-      </a>
-      <div class="app-options" onclick="openAppOptions('${app.id}', event)">
-        <i class="fas fa-ellipsis-v"></i>
-      </div>
-      <div class="favorite-badge">
-        <i class="fas fa-star"></i> Favorite
-      </div>
-    `;
-    fragment.appendChild(div);
-  });
-  container.appendChild(fragment);
+function displayApps(e) {
+  const t = document.getElementById('imageContainer');
+  t.innerHTML = '';
+  const n = document.createDocumentFragment(),
+    p = getFavorites();
+  (e.sort((e, t) => {
+    const n = p.includes(e.id),
+      s = p.includes(t.id);
+    return n && !s ? -1 : !n && s ? 1 : 0;
+  }),
+    e.forEach((e) => {
+      const t = document.createElement('div');
+      ((t.className = 'image-item'),
+        t.setAttribute('data-label', e.label),
+        t.setAttribute('data-id', e.id),
+        p.includes(e.id) && t.classList.add('favorited'),
+        (t.innerHTML = `\n      <a href="${e.url}" class="app-link" data-url="${e.url}">\n        <img src="${e.imageUrl}" alt="${e.label}" loading="lazy" decoding="async">\n        <div class="label">${e.label}</div>\n      </a>\n      <div class="app-options" onclick="openAppOptions('${e.id}', event)">\n        <i class="fas fa-ellipsis-v"></i>\n      </div>\n      <div class="favorite-badge">\n        <i class="fas fa-star"></i> Favorite\n      </div>\n    `),
+        n.appendChild(t));
+    }),
+    t.appendChild(n));
 }
-
 function filterItems() {
-  const searchValue = document.getElementById('search-games').value.toLowerCase();
-  let filtered = apps;
-  if (searchValue) filtered = filtered.filter(app => app.label.toLowerCase().includes(searchValue));
-  displayApps(filtered);
+  const e = document.getElementById('search-games').value.toLowerCase();
+  let t = apps;
+  (e && (t = t.filter((t) => t.label.toLowerCase().includes(e))), displayApps(t));
 }
-
 function openAddAppPopup() {
   document.getElementById('addAppPopup').classList.add('active');
 }
-
 function closeAddAppPopup() {
-  document.getElementById('addAppPopup').classList.remove('active');
-  document.getElementById('addAppForm').reset();
-  const preview = document.getElementById('imagePreview');
-  preview.innerHTML = '';
-  preview.classList.remove('active');
+  (document.getElementById('addAppPopup').classList.remove('active'), document.getElementById('addAppForm').reset());
+  const e = document.getElementById('imagePreview');
+  ((e.innerHTML = ''), e.classList.remove('active'));
 }
-
-function addCustomApp(event) {
-  event.preventDefault();
-  const title = document.getElementById('appTitle').value;
-  let url = document.getElementById('appUrl').value;
-  const imageFile = document.getElementById('appImage').files[0];
-  if (!imageFile) return alert('Please select an image');
-  if (!url.startsWith('http://') && !url.startsWith('https://')) url = 'https://' + url;
-
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    const imageUrl = e.target.result;
-    const appUrl = `/iframe.html?url=/embed.html#${url}`;
-    const newApp = { label: title, url: appUrl, imageUrl, isCustom: true, id: generateAppId({ label: title, url: appUrl }) };
-    const customApps = getCustomApps();
-    customApps.unshift(newApp);
-    saveCustomApps(customApps);
-    apps.unshift(newApp);
-    closeAddAppPopup();
-    filterItems();
-  };
-  reader.readAsDataURL(imageFile);
+function addCustomApp(e) {
+  e.preventDefault();
+  const t = document.getElementById('appTitle').value;
+  let n = document.getElementById('appUrl').value;
+  const p = document.getElementById('appImage').files[0];
+  if (!p) return alert('Please select an image');
+  n.startsWith('http://') || n.startsWith('https://') || (n = 'https://' + n);
+  const s = new FileReader();
+  ((s.onload = function (e) {
+    const p = e.target.result,
+      s = `/iframe.html?url=/embed.html#${n}`,
+      a = { label: t, url: s, imageUrl: p, isCustom: !0, id: generateAppId({ label: t, url: s }) },
+      i = getCustomApps();
+    (i.unshift(a), saveCustomApps(i), apps.unshift(a), closeAddAppPopup(), filterItems());
+  }),
+    s.readAsDataURL(p));
 }
-
-function openAppOptions(appId, event) {
-  event.preventDefault();
-  event.stopPropagation();
-  currentAppId = appId;
-  const app = apps.find(a => a.id === appId);
-  const favorites = getFavorites();
-  const isFavorited = favorites.includes(appId);
-  document.getElementById('favoriteText').textContent = isFavorited ? 'Unfavorite' : 'Favorite';
-  document.querySelector('#appOptionsPopup .option-btn i').className = isFavorited ? 'fas fa-star' : 'far fa-star';
-  document.getElementById('appOptionsPopup').classList.add('active');
+function openAppOptions(e, t) {
+  (t.preventDefault(), t.stopPropagation(), (currentAppId = e));
+  apps.find((t) => t.id === e);
+  const n = getFavorites().includes(e);
+  ((document.getElementById('favoriteText').textContent = n ? 'Unfavorite' : 'Favorite'),
+    (document.querySelector('#appOptionsPopup .option-btn i').className = n ? 'fas fa-star' : 'far fa-star'),
+    document.getElementById('appOptionsPopup').classList.add('active'));
 }
-
 function closeAppOptionsPopup() {
-  document.getElementById('appOptionsPopup').classList.remove('active');
-  currentAppId = null;
+  (document.getElementById('appOptionsPopup').classList.remove('active'), (currentAppId = null));
 }
-
 function toggleFavorite() {
   if (!currentAppId) return;
-  const favorites = getFavorites();
-  const index = favorites.indexOf(currentAppId);
-  if (index > -1) favorites.splice(index, 1);
-  else favorites.push(currentAppId);
-  saveFavorites(favorites);
-  closeAppOptionsPopup();
-  filterItems();
+  const e = getFavorites(),
+    t = e.indexOf(currentAppId);
+  (t > -1 ? e.splice(t, 1) : e.push(currentAppId), saveFavorites(e), closeAppOptionsPopup(), filterItems());
 }
-
 function removeApp() {
   if (!currentAppId) return;
-  const app = apps.find(a => a.id === currentAppId);
-  if (!app) return;
-  if (app.isCustom) saveCustomApps(getCustomApps().filter(a => a.id !== currentAppId));
-  const hiddenApps = getHiddenApps();
-  hiddenApps.push(currentAppId);
-  saveHiddenApps(hiddenApps);
-  apps = apps.filter(a => a.id !== currentAppId);
-  const favorites = getFavorites();
-  const favIndex = favorites.indexOf(currentAppId);
-  if (favIndex > -1) { favorites.splice(favIndex, 1); saveFavorites(favorites); }
-  closeAppOptionsPopup();
-  filterItems();
+  const e = apps.find((e) => e.id === currentAppId);
+  if (!e) return;
+  e.isCustom && saveCustomApps(getCustomApps().filter((e) => e.id !== currentAppId));
+  const t = getHiddenApps();
+  (t.push(currentAppId), saveHiddenApps(t), (apps = apps.filter((e) => e.id !== currentAppId)));
+  const n = getFavorites(),
+    p = n.indexOf(currentAppId);
+  (p > -1 && (n.splice(p, 1), saveFavorites(n)), closeAppOptionsPopup(), filterItems());
 }
-
 function shareApp() {
   if (!currentAppId) return;
-  const app = apps.find(a => a.id === currentAppId);
-  if (!app) return;
-  let shareUrl = app.url;
-  if (!shareUrl.startsWith('http://') && !shareUrl.startsWith('https://')) shareUrl = window.location.origin + shareUrl;
-  document.getElementById('shareLink').value = shareUrl;
-  closeAppOptionsPopup();
-  document.getElementById('sharePopup').classList.add('active');
+  const e = apps.find((e) => e.id === currentAppId);
+  if (!e) return;
+  let t = e.url;
+  (t.startsWith('http://') || t.startsWith('https://') || (t = window.location.origin + t),
+    (document.getElementById('shareLink').value = t),
+    closeAppOptionsPopup(),
+    document.getElementById('sharePopup').classList.add('active'));
 }
-
 function closeSharePopup() {
   document.getElementById('sharePopup').classList.remove('active');
 }
-
 function copyShareLink() {
-  const shareLink = document.getElementById('shareLink');
-  shareLink.select();
-  shareLink.setSelectionRange(0, 99999);
-  navigator.clipboard.writeText(shareLink.value).then(() => {
-    const copyBtn = document.querySelector('.copy-btn');
-    const originalText = copyBtn.innerHTML;
-    copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-    setTimeout(() => { copyBtn.innerHTML = originalText; }, 2000);
-  }).catch(() => alert('Failed to copy link'));
+  const e = document.getElementById('shareLink');
+  (e.select(),
+    e.setSelectionRange(0, 99999),
+    navigator.clipboard
+      .writeText(e.value)
+      .then(() => {
+        const e = document.querySelector('.copy-btn'),
+          t = e.innerHTML;
+        ((e.innerHTML = '<i class="fas fa-check"></i> Copied!'),
+          setTimeout(() => {
+            e.innerHTML = t;
+          }, 2e3));
+      })
+      .catch(() => alert('Failed to copy link')));
 }
-
-document.getElementById('imageContainer').addEventListener('click', e => {
+(document.getElementById('imageContainer').addEventListener('click', (e) => {
   if (e.target.closest('.app-options')) return;
-  const appItem = e.target.closest('.image-item');
-  if (appItem) {
-    const appLink = appItem.querySelector('.app-link');
-    if (appLink) { e.preventDefault(); window.location.href = appLink.getAttribute('data-url'); }
+  const t = e.target.closest('.image-item');
+  if (t) {
+    const n = t.querySelector('.app-link');
+    n && (e.preventDefault(), (window.location.href = n.getAttribute('data-url')));
   }
-});
-
-document.addEventListener('DOMContentLoaded', () => {
-  loadApps();
-  document.getElementById('search-games').addEventListener('input', filterItems);
-  document.getElementById('addAppPopup').addEventListener('click', e => { if (e.target.id === 'addAppPopup') closeAddAppPopup(); });
-  document.getElementById('appOptionsPopup').addEventListener('click', e => { if (e.target.id === 'appOptionsPopup') closeAppOptionsPopup(); });
-  document.getElementById('sharePopup').addEventListener('click', e => { if (e.target.id === 'sharePopup') closeSharePopup(); });
-  document.getElementById('appImage').addEventListener('change', e => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = function(event) {
-        const preview = document.getElementById('imagePreview');
-        preview.innerHTML = `<img src="${event.target.result}" alt="Preview">`;
-        preview.classList.add('active');
-      };
-      reader.readAsDataURL(file);
-    }
-  });
-});
+}),
+  document.addEventListener('DOMContentLoaded', () => {
+    (loadApps(),
+      document.getElementById('search-games').addEventListener('input', filterItems),
+      document.getElementById('addAppPopup').addEventListener('click', (e) => {
+        'addAppPopup' === e.target.id && closeAddAppPopup();
+      }),
+      document.getElementById('appOptionsPopup').addEventListener('click', (e) => {
+        'appOptionsPopup' === e.target.id && closeAppOptionsPopup();
+      }),
+      document.getElementById('sharePopup').addEventListener('click', (e) => {
+        'sharePopup' === e.target.id && closeSharePopup();
+      }),
+      document.getElementById('appImage').addEventListener('change', (e) => {
+        const t = e.target.files[0];
+        if (t) {
+          const e = new FileReader();
+          ((e.onload = function (e) {
+            const t = document.getElementById('imagePreview');
+            ((t.innerHTML = `<img src="${e.target.result}" alt="Preview">`), t.classList.add('active'));
+          }),
+            e.readAsDataURL(t));
+        }
+      }));
+  }));

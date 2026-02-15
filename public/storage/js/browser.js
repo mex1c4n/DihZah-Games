@@ -1,4 +1,3 @@
-
 const { ScramjetController: ScramjetController } = $scramjetLoadController(),
   scramjet = new ScramjetController({
     prefix: '/scramjet/',
@@ -44,24 +43,24 @@ async function waitForTransport() {
       }
     }
 }
-waitForTransport();
-
 let debounceTimer;
-function debounce(func, timeout = 300) {
-  return (...args) => {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => { func.apply(this, args); }, timeout);
+function debounce(e, t = 300) {
+  return (...n) => {
+    (clearTimeout(debounceTimer),
+      (debounceTimer = setTimeout(() => {
+        e.apply(this, n);
+      }, t)));
   };
 }
-
-window.addEventListener('storage', (e) => {
-  if ('selectedVpnRegion' === e.key && e.newValue) {
-    const t = regionConfig[e.newValue];
-    t &&
-      ((store.wispurl = ('https:' === location.protocol ? 'wss' : 'ws') + '://' + location.host + t.wisp),
-      connection.setTransport('/epoxy/index.mjs', [{ wisp: store.wispurl }]));
-  }
-});
+(waitForTransport(),
+  window.addEventListener('storage', (e) => {
+    if ('selectedVpnRegion' === e.key && e.newValue) {
+      const t = regionConfig[e.newValue];
+      t &&
+        ((store.wispurl = ('https:' === location.protocol ? 'wss' : 'ws') + '://' + location.host + t.wisp),
+        connection.setTransport('/epoxy/index.mjs', [{ wisp: store.wispurl }]));
+    }
+  }));
 let tabs = [],
   activeTabId = 1,
   nextTabId = 2,
@@ -74,107 +73,83 @@ function getFaviconUrl(e) {
     return `https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(e)}`;
   }
 }
-function setupFrameInterception(frame) {
-    if (!frame || !frame.frame) return;
-    
-    const iframe = frame.frame;
-    
-    try {
-        const iframeWin = iframe.contentWindow;
-        const iframeDoc = iframe.contentDocument;
-        
-        if (!iframeDoc || !iframeWin) return;
-        
-        iframeDoc.addEventListener('mousedown', function() {
-            const menu = document.getElementById("menu-dropdown");
-            if (menu) menu.classList.remove("show");
-            
-            const suggestionList = document.getElementById("suggestion-list");
-            if (suggestionList) suggestionList.style.display = "none";
-            
-            const contextMenu = document.getElementById("tab-context-menu");
-            if (contextMenu) contextMenu.remove();
-            
-            const securePopup = document.getElementById("secure-popup");
-            if (securePopup) securePopup.remove();
+function setupFrameInterception(e) {
+  if (!e || !e.frame) return;
+  const t = e.frame;
+  try {
+    const e = t.contentWindow,
+      n = t.contentDocument;
+    if (!n || !e) return;
+    if (
+      (n.addEventListener('mousedown', function () {
+        const e = document.getElementById('menu-dropdown');
+        e && e.classList.remove('show');
+        const t = document.getElementById('suggestion-list');
+        t && (t.style.display = 'none');
+        const n = document.getElementById('tab-context-menu');
+        n && n.remove();
+        const o = document.getElementById('secure-popup');
+        o && o.remove();
+      }),
+      e.__interceptionSetup)
+    )
+      return;
+    e.__interceptionSetup = !0;
+    const o = e.open;
+    ((e.open = function (t, n, s) {
+      if (t)
+        try {
+          var a = new URL(t, e.location.href).href;
+          return (window.postMessage({ action: 'openInNewTab', url: a }, '*'), null);
+        } catch (e) {}
+      return o.call(e, t, n, s);
+    }),
+      n.addEventListener(
+        'click',
+        function (e) {
+          var t = e.target.closest('a');
+          if (t && t.href) {
+            var n = t.target;
+            if ('_blank' === n || '_top' === n || '_parent' === n)
+              return (
+                e.preventDefault(),
+                e.stopPropagation(),
+                e.stopImmediatePropagation(),
+                window.postMessage({ action: 'openInNewTab', url: t.href }, '*'),
+                !1
+              );
+          }
+        },
+        !0
+      ),
+      n.addEventListener(
+        'auxclick',
+        function (e) {
+          if (1 === e.button) {
+            var t = e.target.closest('a');
+            if (t && t.href) return (e.preventDefault(), e.stopPropagation(), window.postMessage({ action: 'openInNewTab', url: t.href }, '*'), !1);
+          }
+        },
+        !0
+      ),
+      n.addEventListener(
+        'submit',
+        function (t) {
+          var n = t.target;
+          !n ||
+            ('_top' !== n.target && '_parent' !== n.target && '_blank' !== n.target) ||
+            (t.preventDefault(), window.postMessage({ action: 'openInNewTab', url: n.action || e.location.href }, '*'));
+        },
+        !0
+      ),
+      new MutationObserver(function (e) {
+        n.querySelectorAll('iframe').forEach(function (e) {
+          try {
+            setupFrameInterception({ frame: e });
+          } catch (e) {}
         });
-        
-        if (iframeWin.__interceptionSetup) return;
-        iframeWin.__interceptionSetup = true;
-        
-        const originalWindowOpen = iframeWin.open;
-        iframeWin.open = function(url, target, features) {
-            if (url) {
-                try {
-                    var fullUrl = new URL(url, iframeWin.location.href).href;
-                    window.postMessage({
-                        action: 'openInNewTab',
-                        url: fullUrl
-                    }, '*');
-                    return null;
-                } catch(e) {}
-            }
-            return originalWindowOpen.call(iframeWin, url, target, features);
-        };
-        
-        iframeDoc.addEventListener('click', function(e) {
-            var link = e.target.closest('a');
-            if (link && link.href) {
-                var target = link.target;
-                if (target === '_blank' || target === '_top' || target === '_parent') {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    e.stopImmediatePropagation();
-                    window.postMessage({
-                        action: 'openInNewTab',
-                        url: link.href
-                    }, '*');
-                    return false;
-                }
-            }
-        }, true);
-        
-        iframeDoc.addEventListener('auxclick', function(e) {
-            if (e.button === 1) { // Middle mouse button
-                var link = e.target.closest('a');
-                if (link && link.href) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    window.postMessage({
-                        action: 'openInNewTab',
-                        url: link.href
-                    }, '*');
-                    return false;
-                }
-            }
-        }, true);
-        
-        iframeDoc.addEventListener('submit', function(e) {
-            var form = e.target;
-            if (form && (form.target === '_top' || form.target === '_parent' || form.target === '_blank')) {
-                e.preventDefault();
-                window.postMessage({
-                    action: 'openInNewTab',
-                    url: form.action || iframeWin.location.href
-                }, '*');
-            }
-        }, true);
-        
-        var observer = new MutationObserver(function(mutations) {
-            var allFrames = iframeDoc.querySelectorAll('iframe');
-            allFrames.forEach(function(childFrame) {
-                try { 
-                    setupFrameInterception({ frame: childFrame }); 
-                } catch(e) {}
-            });
-        });
-        
-        observer.observe(iframeDoc.body || iframeDoc.documentElement, {
-            childList: true,
-            subtree: true
-        });
-        
-    } catch (e) {}
+      }).observe(n.body || n.documentElement, { childList: !0, subtree: !0 }));
+  } catch (e) {}
 }
 function createTab(e = store.homepage) {
   const t = scramjet.createFrame(),
@@ -186,7 +161,6 @@ function createTab(e = store.homepage) {
         const e = t.frame.contentDocument;
         e && (e.title.includes('Just a moment') || e.title.includes('Checking your browser')) && (t.frame.src = '/static/google-embed.html#' + n.url);
       } catch (e) {}
-
       setupFrameInterception(t);
     }),
     (t.frame.style.transform = `scale(${n.zoomLevel})`),
@@ -197,8 +171,8 @@ function createTab(e = store.homepage) {
       if (e.url) {
         ((n.url = e.url), (n.favicon = getFaviconUrl(e.url)));
         try {
-          const s = t.frame.contentWindow?.document?.title || new URL(e.url).hostname;
-          n.title = s || '...';
+          const o = t.frame.contentWindow?.document?.title || new URL(e.url).hostname;
+          n.title = o || '...';
         } catch (t) {
           n.title = new URL(e.url).hostname || '...';
         }
@@ -206,9 +180,8 @@ function createTab(e = store.homepage) {
           (store.history.push({ url: e.url, title: n.title, timestamp: new Date() }),
           localStorage.setItem('browserHistory', JSON.stringify(store.history))),
           updateTabsUI(),
-          updateAddressBar());
-
-          setTimeout(() => setupFrameInterception(t), 500);
+          updateAddressBar(),
+          setTimeout(() => setupFrameInterception(t), 500));
       }
     }),
     tabs.push(n),
@@ -263,17 +236,17 @@ function updateTabsUI() {
   ((e.innerHTML = ''),
     tabs.forEach((t, n) => {
       if (!t || !t.frame) return;
-      const s = document.createElement('div');
-      ((s.className = `tab ${t.id === activeTabId ? 'active' : ''} ${t.pinned ? 'pinned' : ''}`),
-        s.setAttribute('data-tab-id', t.id),
-        (s.onclick = () => switchTab(t.id)),
-        (s.style.animationDelay = 0.1 * n + 's'));
-      const o = document.createElement('img');
-      ((o.className = 'tab-favicon'),
-        (o.src = t.favicon),
-        (o.alt = ''),
-        (o.onerror = () => {
-          o.style.display = 'none';
+      const o = document.createElement('div');
+      ((o.className = `tab ${t.id === activeTabId ? 'active' : ''} ${t.pinned ? 'pinned' : ''}`),
+        o.setAttribute('data-tab-id', t.id),
+        (o.onclick = () => switchTab(t.id)),
+        (o.style.animationDelay = 0.1 * n + 's'));
+      const s = document.createElement('img');
+      ((s.className = 'tab-favicon'),
+        (s.src = t.favicon),
+        (s.alt = ''),
+        (s.onerror = () => {
+          s.style.display = 'none';
         }));
       const a = document.createElement('span');
       ((a.className = 'tab-title'), (a.textContent = t.title));
@@ -295,12 +268,12 @@ function updateTabsUI() {
       const c = document.createElement('div');
       ((c.className = 'tab-info-box'),
         (c.innerHTML = `\n      <img src="${t.favicon}" class="info-favicon" alt="">\n      <div>\n        <div class="info-title">${t.title}</div>\n        <div class="info-url">${t.url}</div>\n      </div>\n    `),
-        s.appendChild(o),
-        s.appendChild(a),
-        s.appendChild(r),
-        s.appendChild(i),
-        s.appendChild(c),
-        e.appendChild(s));
+        o.appendChild(s),
+        o.appendChild(a),
+        o.appendChild(r),
+        o.appendChild(i),
+        o.appendChild(c),
+        e.appendChild(o));
     }));
   const t = document.createElement('button');
   ((t.className = 'new-tab'),
@@ -344,9 +317,9 @@ function updateTabsUI() {
 function showTabContextMenu(e, t) {
   const n = document.getElementById('tab-context-menu');
   n && n.remove();
-  const s = document.createElement('div');
-  ((s.id = 'tab-context-menu'), (s.className = 'tab-context-menu'));
-  const o = tabs.find((e) => e.id === t);
+  const o = document.createElement('div');
+  ((o.id = 'tab-context-menu'), (o.className = 'tab-context-menu'));
+  const s = tabs.find((e) => e.id === t);
   ([
     {
       label: 'New Tab',
@@ -358,22 +331,22 @@ function showTabContextMenu(e, t) {
       }
     },
     { label: 'Close Tab', icon: 'fa-times', action: () => closeTab(t) },
-    { label: o.muted ? 'Unmute Tab' : 'Mute Tab', icon: o.muted ? 'fa-volume-up' : 'fa-volume-mute', action: () => muteTab(t) },
-    { label: o.pinned ? 'Unpin Tab' : 'Pin Tab', icon: 'fa-thumbtack', action: () => pinTab(t) }
+    { label: s.muted ? 'Unmute Tab' : 'Mute Tab', icon: s.muted ? 'fa-volume-up' : 'fa-volume-mute', action: () => muteTab(t) },
+    { label: s.pinned ? 'Unpin Tab' : 'Pin Tab', icon: 'fa-thumbtack', action: () => pinTab(t) }
   ].forEach(({ label: e, icon: t, action: n }) => {
-    const o = document.createElement('div');
-    ((o.className = 'context-menu-item'),
-      (o.innerHTML = `<i class="fas ${t}"></i><span>${e}</span>`),
-      (o.onclick = (e) => {
-        (e.stopPropagation(), n(), s.remove());
+    const s = document.createElement('div');
+    ((s.className = 'context-menu-item'),
+      (s.innerHTML = `<i class="fas ${t}"></i><span>${e}</span>`),
+      (s.onclick = (e) => {
+        (e.stopPropagation(), n(), o.remove());
       }),
-      s.appendChild(o));
+      o.appendChild(s));
   }),
-    (s.style.top = `${e.clientY}px`),
-    (s.style.left = `${e.clientX}px`),
-    document.body.appendChild(s));
+    (o.style.top = `${e.clientY}px`),
+    (o.style.left = `${e.clientX}px`),
+    document.body.appendChild(o));
   const a = (e) => {
-    s.contains(e.target) || (s.remove(), document.removeEventListener('click', a));
+    o.contains(e.target) || (o.remove(), document.removeEventListener('click', a));
   };
   document.addEventListener('click', a);
 }
@@ -383,26 +356,26 @@ function updateAddressBar() {
     n = getActiveTab();
   if (e && n) {
     e.value = n.url;
-    const s = n.url;
-    (s.startsWith('petezah://newtab') && (n.frame.frame.src = '/newpage.html'),
-      (s.startsWith('https://www.youtube.com') || s.startsWith('youtube.com') || 'www.youtube.com' === s) &&
-        (n.frame.frame.src = '/static/google-embed.html#' + s),
-      (s.startsWith('https://vortexos.net') ||
-        s.startsWith('vortexos.net') ||
-        'https://vtx.chat' === s ||
-        s.startsWith('vtx.chat') ||
-        s.startsWith('https://vtx.chat.cdn.cloudflare.net') ||
-        'vtx.chat.cdn.cloudflare.net' === s) &&
+    const o = n.url;
+    (o.startsWith('petezah://newtab') && (n.frame.frame.src = '/newpage.html'),
+      (o.startsWith('https://www.youtube.com') || o.startsWith('youtube.com') || 'www.youtube.com' === o) &&
+        (n.frame.frame.src = '/static/google-embed.html#' + o),
+      (o.startsWith('https://vortexos.net') ||
+        o.startsWith('vortexos.net') ||
+        'https://vtx.chat' === o ||
+        o.startsWith('vtx.chat') ||
+        o.startsWith('https://vtx.chat.cdn.cloudflare.net') ||
+        'vtx.chat.cdn.cloudflare.net' === o) &&
         (n.frame.frame.src = 'https://vtx.chat'),
-      (s.startsWith('https://www.google.com') ||
-        s.startsWith('www.google.com') ||
-        'www.google.com' === s ||
-        s.startsWith('https://www.google.ca') ||
-        s.startsWith('www.google.ca') ||
-        'www.google.ca' === s) &&
+      (o.startsWith('https://www.google.com') ||
+        o.startsWith('www.google.com') ||
+        'www.google.com' === o ||
+        o.startsWith('https://www.google.ca') ||
+        o.startsWith('www.google.ca') ||
+        'www.google.ca' === o) &&
         (n.frame.frame.src = '/static/google-embed.html'));
-    const o = store.favorites.includes(s);
-    t.innerHTML = `<i class="fas fa-star ${o ? 'favorited' : ''}"></i>`;
+    const s = store.favorites.includes(o);
+    t.innerHTML = `<i class="fas fa-star ${s ? 'favorited' : ''}"></i>`;
   }
 }
 function toggleFavorite() {
@@ -526,30 +499,21 @@ function showSecurePopup() {
     document.body.appendChild(t));
   const n = document.getElementById('address-bar').getBoundingClientRect();
   ((t.style.top = `${n.bottom + 5}px`), (t.style.left = `${n.left}px`));
-  const s = (e) => {
-    t.contains(e.target) || (t.remove(), document.removeEventListener('click', s));
+  const o = (e) => {
+    t.contains(e.target) || (t.remove(), document.removeEventListener('click', o));
   };
-  document.addEventListener('click', s);
+  document.addEventListener('click', o);
 }
-window.open = (function(originalOpen) {
-    return function(url, target, features) {
-        if (url && typeof url === 'string' && url.includes("?webfix")) {
-            return originalOpen.call(window, url, target, features);
-        }
-
-        if (url && (target === '_blank' || target === '_top' || target === '_parent' || !target)) {
-            const realUrl = url; // You can add getDecodedUrl here if needed
-
-            const newTab = createTab(realUrl);
-            const iframeContainer = document.getElementById("iframe-container");
-            if (iframeContainer) {
-                iframeContainer.appendChild(newTab.frame.frame);
-            }
-            switchTab(newTab.id);
-            return null;
-        }
-        return originalOpen.call(window, url, target, features);
-    };
+window.open = (function (e) {
+  return function (t, n, o) {
+    if (t && 'string' == typeof t && t.includes('?webfix')) return e.call(window, t, n, o);
+    if (t && ('_blank' === n || '_top' === n || '_parent' === n || !n)) {
+      const e = createTab(t),
+        n = document.getElementById('iframe-container');
+      return (n && n.appendChild(e.frame.frame), switchTab(e.id), null);
+    }
+    return e.call(window, t, n, o);
+  };
 })(window.open);
 class Search {
   constructor(e, t) {
@@ -573,35 +537,35 @@ class Search {
         n.style.display = 'flex';
         const t = e.target.value.trim();
         if ('' === t && 'deleteContentBackward' === e.inputType) return (this.clearSuggestions(), void (n.style.display = 'none'));
-        let s = t.replace(/^(petezah:\/\/|petezah:\/|petezah:)/, '');
-        const o = await this.generateSuggestions(s);
-        (this.clearSuggestions(), this.populateSections(o, t));
+        let o = t.replace(/^(petezah:\/\/|petezah:\/|petezah:)/, '');
+        const s = await this.generateSuggestions(o);
+        (this.clearSuggestions(), this.populateSections(s, t));
       }),
       e.addEventListener('keydown', (t) => {
         if ('Escape' === t.key || t.ctrlKey || t.shiftKey || t.altKey || t.metaKey) return ((n.style.display = 'none'), void this.clearSuggestions());
-        const s = this.getCurrentSuggestionItems(),
-          o = s.length;
+        const o = this.getCurrentSuggestionItems(),
+          s = o.length;
         if ('ArrowDown' === t.key)
           (t.preventDefault(),
-            this.selectedSuggestionIndex + 1 >= o
+            this.selectedSuggestionIndex + 1 >= s
               ? (this.moveToNextSection(), (this.selectedSuggestionIndex = 0))
-              : (this.selectedSuggestionIndex = (this.selectedSuggestionIndex + 1) % o),
+              : (this.selectedSuggestionIndex = (this.selectedSuggestionIndex + 1) % s),
             this.updateSelectedSuggestion());
         else if ('ArrowUp' === t.key)
           (t.preventDefault(),
             this.selectedSuggestionIndex <= 0
               ? this.moveToPreviousSection()
-              : (this.selectedSuggestionIndex = (this.selectedSuggestionIndex - 1 + o) % o),
+              : (this.selectedSuggestionIndex = (this.selectedSuggestionIndex - 1 + s) % s),
             this.updateSelectedSuggestion());
         else if ('Tab' === t.key || 'ArrowRight' === t.key) {
           if (-1 !== this.selectedSuggestionIndex) {
             t.preventDefault();
-            const o = s[this.selectedSuggestionIndex].querySelector('.suggestion-text').textContent;
-            ((e.value = o), this.clearSuggestions(), (n.style.display = 'none'));
+            const s = o[this.selectedSuggestionIndex].querySelector('.suggestion-text').textContent;
+            ((e.value = s), this.clearSuggestions(), (n.style.display = 'none'));
           }
         } else if ('Enter' === t.key)
           if ((t.preventDefault(), -1 !== this.selectedSuggestionIndex)) {
-            const t = s[this.selectedSuggestionIndex].querySelector('.suggestion-text').textContent;
+            const t = o[this.selectedSuggestionIndex].querySelector('.suggestion-text').textContent;
             ((e.value = t), this.clearSuggestions(), (n.style.display = 'none'), handleSubmit());
           } else (this.clearSuggestions(), (n.style.display = 'none'), handleSubmit());
         else 'Backspace' === t.key && '' === e.value && ((n.style.display = 'none'), this.clearSuggestions());
@@ -615,10 +579,10 @@ class Search {
     t.className = 'search-section';
     const n = document.createElement('div');
     n.className = 'search-title';
-    const s = document.createElement('img');
-    ((s.src = '/storage/images/logo-png-removebg-preview.png'), (s.className = 'searchEngineIcon'));
-    const o = document.createElement('span');
-    ((o.textContent = e), n.appendChild(s), n.appendChild(o));
+    const o = document.createElement('img');
+    ((o.src = '/storage/images/logo-png-removebg-preview.png'), (o.className = 'searchEngineIcon'));
+    const s = document.createElement('span');
+    ((s.textContent = e), n.appendChild(o), n.appendChild(s));
     const a = document.createElement('div');
     return ((a.className = 'search-results'), t.appendChild(n), t.appendChild(a), { section: t, searchResults: a });
   }
@@ -646,11 +610,11 @@ class Search {
   }
   populateHistory(e) {
     const { searchResults: t, section: n } = this.sections.history,
-      s = e.toLowerCase(),
-      o = this.store.history.filter((e) => e.url.toLowerCase().includes(s) || e.title.toLowerCase().includes(s)).slice(0, this.maxResults);
-    o.length > 0
+      o = e.toLowerCase(),
+      s = this.store.history.filter((e) => e.url.toLowerCase().includes(o) || e.title.toLowerCase().includes(o)).slice(0, this.maxResults);
+    s.length > 0
       ? ((n.style.display = 'block'),
-        o.forEach((e) => {
+        s.forEach((e) => {
           const n = this.createSuggestionItem(e.url, e.title);
           t.appendChild(n);
         }))
@@ -658,14 +622,14 @@ class Search {
   }
   createSuggestionItem(e, t = e) {
     const n = document.createElement('div'),
-      s = document.createElement('i');
-    s.className = 'fas fa-search';
-    const o = document.createElement('span');
+      o = document.createElement('i');
+    o.className = 'fas fa-search';
+    const s = document.createElement('span');
     return (
-      (o.className = 'suggestion-text'),
-      (o.textContent = t),
-      n.appendChild(s),
+      (s.className = 'suggestion-text'),
+      (s.textContent = t),
       n.appendChild(o),
+      n.appendChild(s),
       n.addEventListener('click', () => {
         ((document.getElementById('address-bar').value = e),
           this.clearSuggestions(),
@@ -741,62 +705,45 @@ window.addEventListener('load', async () => {
       `\n        background-image: url(data:image/png;base64,${(function (e) {
         let t = '';
         const n = new Uint8Array(e),
-          s = n.byteLength;
-        for (let e = 0; e < s; e++) t += String.fromCharCode(n[e]);
+          o = n.byteLength;
+        for (let e = 0; e < o; e++) t += String.fromCharCode(n[e]);
         return btoa(t);
       })(
         arraybuffer
       )});\n        color: transparent;\n        padding-left: 200px;\n        padding-bottom: 100px;\n        background-size: contain;\n        background-position: center center;\n        background-repeat: no-repeat;\n      `
     );
   } catch (e) {}
-  window.addEventListener('message', (event) => {
-    const data = event.data;
-    if (!data) return;
-    
-    let url = data.url;
-    let shouldOpenNewTab = false;
-    
-    if (data.action === 'openInNewTab' || 
-        data.action === 'openInTop' || 
-        data.action === 'openInParent' ||
-        data.action === 'newTab' ||
-        data.type === 'OPEN_IN_TOP' || 
-        data.type === 'openNewTab' ||
-        data.type === 'newTab' ||
-        data.type === 'open') {
-        shouldOpenNewTab = true;
+  window.addEventListener('message', (e) => {
+    const t = e.data;
+    if (!t) return;
+    let n = t.url,
+      o = !1;
+    if (
+      (('openInNewTab' !== t.action &&
+        'openInTop' !== t.action &&
+        'openInParent' !== t.action &&
+        'newTab' !== t.action &&
+        'OPEN_IN_TOP' !== t.type &&
+        'openNewTab' !== t.type &&
+        'newTab' !== t.type &&
+        'open' !== t.type) ||
+        (o = !0),
+      o && n)
+    ) {
+      let e = n;
+      !n.startsWith('/scramjet/') && n.startsWith('http') && (e = scramjet.encodeUrl(n));
+      const t = createTab(e),
+        o = document.getElementById('iframe-container');
+      (o && o.appendChild(t.frame.frame), switchTab(t.id));
     }
-    
-    if (shouldOpenNewTab && url) {
-        let proxyUrl = url;
-        if (!url.startsWith('/scramjet/') && url.startsWith('http')) {
-            proxyUrl = scramjet.encodeUrl(url);
-        }
-        const newTab = createTab(proxyUrl);
-        const iframeContainer = document.getElementById("iframe-container");
-        if (iframeContainer) {
-            iframeContainer.appendChild(newTab.frame.frame);
-        }
-        switchTab(newTab.id);
+    if ('navigate' === t.action && n) {
+      const e = getActiveTab();
+      e &&
+        (n.startsWith('/scramjet/')
+          ? ((e.frame.frame.src = n), (e.url = n), updateTabsUI(), updateAddressBar())
+          : n.startsWith('http')
+            ? e.frame.go(n)
+            : ((e.frame.frame.src = n), (e.url = n), updateTabsUI(), updateAddressBar()));
     }
-    
-    if (data.action === 'navigate' && url) {
-        const activeTab = getActiveTab();
-        if (activeTab) {
-            if (url.startsWith('/scramjet/')) {
-                activeTab.frame.frame.src = url;
-                activeTab.url = url;
-                updateTabsUI();
-                updateAddressBar();
-            } else if (url.startsWith('http')) {
-                activeTab.frame.go(url);
-            } else {
-                activeTab.frame.frame.src = url;
-                activeTab.url = url;
-                updateTabsUI();
-                updateAddressBar();
-            }
-        }
-    }
-});
+  });
 });

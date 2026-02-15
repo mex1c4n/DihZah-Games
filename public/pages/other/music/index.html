@@ -29,7 +29,13 @@
         justify-content: center;
         min-height: 100vh;
         background: linear-gradient(135deg, var(--bg-start) 0, var(--bg-end) 100%);
-        font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
         color: var(--highlight);
         padding: 20px;
       }
@@ -57,7 +63,9 @@
         );
         background-image: var(--stripes), var(--rays);
         background-size: 300%, 200%;
-        background-position: 50% 50%, 50% 50%;
+        background-position:
+          50% 50%,
+          50% 50%;
         animation: fadeIn 2s ease;
         mask-image: radial-gradient(ellipse at 100% 0%, rgba(255, 255, 255, 0) 40%, transparent 70%);
         -webkit-mask-image: radial-gradient(ellipse at 100% 0%, white 40%, transparent 70%);
@@ -75,12 +83,24 @@
         mix-blend-mode: difference;
       }
       @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
       }
       @keyframes god-rays {
-        0% { background-position: 0 0, 0 0; }
-        100% { background-position: 400% 400%, 400% 400%; }
+        0% {
+          background-position:
+            0 0,
+            0 0;
+        }
+        100% {
+          background-position:
+            400% 400%,
+            400% 400%;
+        }
       }
       .search-container {
         width: 100%;
@@ -416,7 +436,7 @@
         opacity: 0.7;
         margin-top: 4px;
         color: var(--highlight);
-        font-family: 'Inconsolata', monospace;
+        font-family: Inconsolata, monospace;
       }
       .loading {
         text-align: center;
@@ -526,60 +546,438 @@
   </head>
   <body>
     <div class="god-rays"></div>
-    <div class="search-container">
-      <input type="text" class="search-input" placeholder="Search for any song..." id="searchInput" />
-    </div>
+    <div class="search-container"><input type="text" class="search-input" placeholder="Search for any song..." id="searchInput" /></div>
     <div class="search-results" id="searchResults"></div>
     <div class="main-container">
       <div class="player">
         <div class="album-art" id="coverArt">
-          <i class="fa-solid fa-music" id="musicIcon"></i>
-          <img src="" alt="Album" id="albumCover" crossorigin="anonymous" style="display: none" />
+          <i class="fa-solid fa-music" id="musicIcon"></i> <img src="" alt="Album" id="albumCover" crossorigin="anonymous" style="display: none" />
         </div>
         <div class="info" id="playerInfo">
-          <div class="top-icons">
-            <i id="favoritesBtn" class="fa-solid fa-star"></i>
-          </div>
+          <div class="top-icons"><i id="favoritesBtn" class="fa-solid fa-star"></i></div>
           <div class="track-title" id="trackTitle">Not Playing</div>
           <div class="artist" id="artistName"></div>
           <div class="controls">
             <div class="control-row">
-              <i id="backward10" class="fas fa-backward control-btn"></i>
-              <i id="backward5" class="fa-solid fa-chevron-left control-btn"></i>
-              <i id="playPause" class="fa-solid fa-play control-btn"></i>
-              <i id="forward5" class="fa-solid fa-chevron-right control-btn"></i>
+              <i id="backward10" class="fas fa-backward control-btn"></i> <i id="backward5" class="fa-solid fa-chevron-left control-btn"></i>
+              <i id="playPause" class="fa-solid fa-play control-btn"></i> <i id="forward5" class="fa-solid fa-chevron-right control-btn"></i>
               <i id="forward10" class="fas fa-forward control-btn"></i>
             </div>
             <div class="control-row">
-              <i id="loopToggle" class="fa-solid fa-repeat control-btn"></i>
-              <i id="volumeBtn" class="fa-solid fa-volume-high control-btn"></i>
+              <i id="loopToggle" class="fa-solid fa-repeat control-btn"></i> <i id="volumeBtn" class="fa-solid fa-volume-high control-btn"></i>
               <i id="favoriteBtn" class="fa-regular fa-heart control-btn"></i>
             </div>
           </div>
-          <div id="seekbar" class="seekbar">
-            <div id="progress"></div>
-          </div>
-          <div class="timecodes">
-            <span id="currentTime">0:00</span>
-            <span id="remainingTime">-0:00</span>
-          </div>
+          <div id="seekbar" class="seekbar"><div id="progress"></div></div>
+          <div class="timecodes"><span id="currentTime">0:00</span> <span id="remainingTime">-0:00</span></div>
         </div>
-        <div class="lyrics-info" id="lyricsInfo">
-          <div class="lyrics-content" id="lyricsContent"></div>
-        </div>
+        <div class="lyrics-info" id="lyricsInfo"><div class="lyrics-content" id="lyricsContent"></div></div>
       </div>
       <div class="favorites-column" id="favoritesColumn">
         <div class="favorites-title">Favorites</div>
-        <div class="play-favorites-btn" id="playFavoritesBtn">
-          <i class="fas fa-play"></i> Play Favorites
-        </div>
+        <div class="play-favorites-btn" id="playFavoritesBtn"><i class="fas fa-play"></i> Play Favorites</div>
       </div>
-      <div class="lyrics-toggle" id="lyricsToggle">
-        <i class="fa-solid fa-align-left"></i>
-      </div>
+      <div class="lyrics-toggle" id="lyricsToggle"><i class="fa-solid fa-align-left"></i></div>
     </div>
     <script>
-      !function(){var e={w:15,v:"default_music_provider",u:"favorites",t:"lastPlayed",s:10},t={r:localStorage.getItem(e.v)||"tidal",q:"",p:0,o:!1,n:!0,m:[],l:-1,k:!1,j:!1,i:!1,h:null,g:[],f:-1,d:!1,c:!1,b:!1,a:JSON.parse(localStorage.getItem(e.u))||[],z:-1},r={y:new Audio,x:document.getElementById("searchInput"),A:document.getElementById("searchResults"),B:document.getElementById("trackTitle"),C:document.getElementById("artistName"),D:document.getElementById("albumCover"),E:document.getElementById("musicIcon"),F:document.getElementById("playPause"),G:document.getElementById("volumeBtn"),H:document.getElementById("seekbar"),I:document.getElementById("progress"),J:document.getElementById("currentTime"),K:document.getElementById("remainingTime"),L:document.getElementById("lyricsToggle"),M:document.getElementById("playerInfo"),N:document.getElementById("lyricsInfo"),O:document.getElementById("lyricsContent"),P:document.getElementById("favoriteBtn"),Q:document.getElementById("favoritesBtn"),R:document.getElementById("favoritesColumn"),S:document.getElementById("playFavoritesBtn")};function a(){n(),i(),o(),s(),l(),c(),u()}function n(){r.x.addEventListener("input",d),r.x.addEventListener("keypress",f),document.addEventListener("click",y)}function i(){r.F.addEventListener("click",p),r.G.addEventListener("click",h),r.H.addEventListener("mousedown",g),document.addEventListener("mousemove",v),document.addEventListener("mouseup",m)}function o(){r.L.addEventListener("click",k)}function s(){r.P.addEventListener("click",j),r.Q.addEventListener("click",z),r.S.addEventListener("click",q)}function l(){document.querySelector("#backward10")?.addEventListener("click",(()=>{r.y.currentTime=Math.max(0,r.y.currentTime-10)})),document.querySelector("#backward5")?.addEventListener("click",(()=>{r.y.currentTime=Math.max(0,r.y.currentTime-5)})),document.querySelector("#forward5")?.addEventListener("click",(()=>{r.y.currentTime=Math.min(r.y.duration,r.y.currentTime+5)})),document.querySelector("#forward10")?.addEventListener("click",(()=>{r.y.currentTime=Math.min(r.y.duration,r.y.currentTime+10)}));const e=document.querySelector("#loopToggle");e.addEventListener("click",(()=>{t.j=!t.j,e.className=t.j?"fa-solid fa-repeat-1 control-btn":"fa-solid fa-repeat control-btn"}))}function c(){r.y.addEventListener("loadedmetadata",w),r.y.addEventListener("play",T),r.y.addEventListener("pause",b),r.y.addEventListener("ended",x),r.y.addEventListener("timeupdate",A)}function u(){B()}function d(){clearTimeout(t.h),t.h=setTimeout((()=>{const e=r.x.value.trim();e.length>1?C(e):D()}),500)}function f(e){"Enter"===e.key&&(clearTimeout(t.h),r.x.value.trim().length>1&&C(r.x.value.trim()))}function y(e){r.A.contains(e.target)||e.target===r.x||(D(),r.R.classList.remove("active"))}async function C(a){t.q=a,t.p=0,t.n=!0,t.m=[],E(),r.A.innerHTML='<div class="loading">Searching...</div>';const n=encodeURIComponent(a),i=Math.floor(0/e.w)+1,o="tidal"===t.r?"/api/music-search-1/".concat(n,"&max=").concat(e.w,"&page=").concat(i):"/api/music-search-2/".concat(n,"?max=").concat(e.w,"&offset=0");try{const e=await fetch(o);F(await e.json())}catch(e){r.A.innerHTML='<div class="error-message">Search failed. Please try again.</div>'}}function F(e){if(r.A.innerHTML="",!e||"tidal"===t.r&&!e.items||"soundcloud"===t.r&&!e.results)return void(r.A.innerHTML='<div class="loading">No results found</div>');const a=G(e);t.m=a,H(a)}function G(e){return"tidal"===t.r?e.items.map((e=>{var t=function(e){const t=e.split("-");return["https:","","resources.tidal.com","images",...t,"320x320.jpg"].join("/")}(e.album.cover);return{W:e.id,V:e.title,U:e.artists.map((e=>e.name)).join(", "),aa:e.album?t:null,Z:"tidal",Y:"",X:e.mediaMetadata?e.mediaMetadata.tags:[]}})):e.results.map((e=>({W:e.url.split("/").pop(),V:e.title,U:e.artist,aa:e.artwork,Z:"soundcloud",Y:e.url,X:[]})))}function H(e){e.forEach(((e,t)=>{const a=document.createElement("div");a.className="result-item",a.innerHTML='\n              <div class="result-img">\n                <img src="'.concat(e.aa||"",'" alt="').concat(e.V,'" crossorigin="anonymous" onerror="this.style.display=\'none\'">\n              </div>\n              <div class="result-info">\n                <div class="result-title">').concat(e.V,'</div>\n                <div class="result-artist">').concat(e.U,"</div>\n              </div>\n            "),a.addEventListener("click",(()=>{I(e),D(),r.x.value="",t.z=-1})),r.A.appendChild(a)}))}function E(){r.A.classList.add("active")}function D(){r.A.classList.remove("active")}function I(e){r.B.textContent=e.V,r.C.textContent=e.U,r.D.src=e.aa?e.aa.replace("100x100","600x600"):"",r.D.style.display=e.aa?"block":"none",r.E.style.display=e.aa?"none":"block",t.c&&J(e.U,e.V),localStorage.setItem("lastPlayed",JSON.stringify(e));const a=t.a.some((t=>t.title===e.V&&t.artist===e.U));t.b=a,r.P.className=a?"fa-solid fa-heart control-btn":"fa-regular fa-heart control-btn","tidal"===e.Z?K(e):L(e)}async function K(e){let a="low";e.X&&e.X.includes("LOSSLESS")?a="lossless":e.X&&e.X.includes("HIGH")&&(a="high");try{const t=await fetch("/api/music-lyric-1/".concat(a,"/").concat(e.W)),n=await t.json();n&&n.streamUrl?(r.y.src=n.streamUrl,r.y.load(),r.y.play()):r.A.innerHTML='<div class="error-message">No stream URL found</div>'}catch(e){r.A.innerHTML='<div class="error-message">Failed to load track</div>'}}async function L(e){const t=e.Y.split("/").slice(-2).join("/");try{const e=await fetch("/api/music-lyric-2/".concat(t)),a=await e.json();a&&a.streamUrl&&(r.y.src=a.streamUrl,r.y.load(),r.y.play())}catch(e){r.A.innerHTML='<div class="error-message">Track not available</div>'}}function p(){r.y.src||0===t.m.length?r.y.src&&(r.y.paused?r.y.play():r.y.pause()):I(t.m[0])}function h(){t.i=!t.i,r.y.muted=t.i,r.G.className=t.i?"fa-solid fa-volume-xmark control-btn":"fa-solid fa-volume-high control-btn"}function g(e){t.k=!0,M(e)}function v(e){t.k&&M(e)}function m(){t.k=!1}function M(e){const a=r.H.getBoundingClientRect(),n=Math.max(0,Math.min(1,(e.clientX-a.left)/a.width));r.I.style.width=100*n+"%",r.y.currentTime=n*r.y.duration}function w(){r.K.textContent="-"+N(r.y.duration),r.J.textContent="0:00"}function T(){r.F.classList.remove("fa-play"),r.F.classList.add("fa-pause")}function b(){r.F.classList.remove("fa-pause"),r.F.classList.add("fa-play")}function x(){if(t.j)return r.y.currentTime=0,void r.y.play();r.F.classList.remove("fa-pause"),r.F.classList.add("fa-play"),t.z>=0&&t.z<t.a.length-1&&O()}function A(){if(!t.k){const e=r.y.currentTime/r.y.duration*100;r.I.style.width=e+"%",r.J.textContent=N(r.y.currentTime),r.K.textContent="-"+N(r.y.duration-r.y.currentTime),P(r.y.currentTime)}}function N(e){if(isNaN(e)||e<0)return"0:00";const t=Math.floor(e/60),r=Math.floor(e%60);return"".concat(t,":").concat(r<10?"0":"").concat(r)}function j(){if(t.a.length>=e.s)return void alert("Maximum 10 favorites allowed!");const a={title:r.B.textContent,artist:r.C.textContent,artwork:r.D.src,genre:""};t.b?t.a=t.a.filter((e=>e.title!==a.title||e.artist!==a.artist)):t.a.push(a),localStorage.setItem(e.u,JSON.stringify(t.a)),t.b=!t.b,r.P.className=t.b?"fa-solid fa-heart control-btn":"fa-regular fa-heart control-btn",B()}function z(){r.R.classList.toggle("active"),B()}function B(){r.R.innerHTML='\n            <div class="favorites-title">Favorites</div>\n            <div class="play-favorites-btn" id="playFavoritesBtn">\n              <i class="fas fa-play"></i> Play Favorites\n            </div>\n            '.concat(t.a.map(((e,t)=>'\n              <div class="favorite-item" data-index="'.concat(t,'">\n                <div class="result-img">\n                  <img src="').concat(e.artwork.replace("100x100","600x600"),'" alt="').concat(e.title,'">\n                </div>\n                <div class="result-info">\n                  <div class="result-title">').concat(e.title,'</div>\n                  <div class="result-artist">').concat(e.artist,'</div>\n                </div>\n                <i class="fa-solid fa-times remove-fav" data-action="remove"></i>\n                <i class="fa-solid fa-step-backward skip-prev" data-action="prev"></i>\n                <i class="fa-solid fa-step-forward skip-next" data-action="next"></i>\n              </div>\n            '))).join(""),""),r.R.querySelectorAll(".favorite-item").forEach((e=>{const r=parseInt(e.dataset.index);e.addEventListener("click",(e=>{if(e.target.hasAttribute("data-action")){e.stopPropagation();const a=e.target.getAttribute("data-action");"remove"===a?Q(r):"prev"===a?R(r):"next"===a&&S(r)}else U(r)}))}));const a=document.querySelector("#playFavoritesBtn");a&&a.addEventListener("click",q)}async function U(e){t.z=e;const a=t.a[e];r.B.textContent=a.title,r.C.textContent=a.artist,r.D.src=a.artwork?a.artwork.replace("100x100","600x600"):"",r.D.style.display=a.artwork?"block":"none",r.E.style.display=a.artwork?"none":"block";const n=t.a.some((e=>e.title===a.title&&e.artist===a.artist));t.b=n,r.P.className=n?"fa-solid fa-heart control-btn":"fa-regular fa-heart control-btn";const i=encodeURIComponent(a.title+" "+a.artist),o="tidal"===t.r?"/api/music-search-1/".concat(i,"&max=1&page=1"):"/api/music-search-2/".concat(i,"?max=1&offset=0");try{const e=await fetch(o),t=await e.json();if(t){const e=G(t);e.length>0&&I(e[0])}}catch(e){console.error("Failed to fetch favorite track:",e)}}function Q(r){t.a.splice(r,1),localStorage.setItem(e.u,JSON.stringify(t.a)),t.z>=t.a.length&&(t.z=-1),B()}function R(e){const r=e>0?e-1:t.a.length-1;U(r)}function S(e){const r=e<t.a.length-1?e+1:0;U(r)}function q(){0!==t.a.length&&U(0)}function O(){t.z<t.a.length-1?(t.z++,U(t.z)):(t.z=0,U(0))}function k(){t.c=!t.c,t.c?(r.M.style.display="none",r.D.style.display="none",r.E.style.display="none",r.N.style.display="flex",J(r.C.textContent,r.B.textContent)):(r.M.style.display="flex",r.D.style.display="Not Playing"===r.B.textContent?"none":"block",r.E.style.display="Not Playing"===r.B.textContent?"block":"none",r.N.style.display="none")}async function J(e,a){r.O.textContent="Loading lyrics...",t.g=[],t.f=-1,t.d=!1;const n=encodeURIComponent("".concat(e," ").concat(a));try{const e=await fetch("/api/verbal-lyrics/".concat(n)),i=await e.json();let o=null;if(Array.isArray(i)&&i.length>0&&(o=i.find((e=>e.syncedLyrics&&e.trackName.toLowerCase()===a.toLowerCase())),!o&&(o=i[0])),o&&o.syncedLyrics)V(o.syncedLyrics),W();else{if(!o||!o.plainLyrics)throw new Error("No lyrics");r.O.innerHTML=o.plainLyrics.replace(/\n/g,"<br>")}}catch(e){r.O.textContent="No lyrics available."}}function V(e){const r=/^\[(\d{2}):(\d{2})\.(\d{2,3})\](.*)/;t.g=[],e.split("\n").forEach((e=>{const a=e.match(r);if(a){const e=60*parseInt(a[1])+parseInt(a[2])+parseInt(3===a[3].length?a[3]:10*a[3])/1e3,r=a[4].trim();r&&t.g.push({time:e,text:r})}}))}function W(){r.O.innerHTML="",t.g.forEach(((e,t)=>{const a=document.createElement("div");a.className="lyric-line",a.id="lyric-".concat(t),a.textContent=e.text,r.O.appendChild(a)})),t.d=!0}function P(e){if(!t.d||0===t.g.length)return;let r=-1;for(let a=0;a<t.g.length&&!(t.g[a].time>e);a++)r=a;r!==t.f&&(t.f=r,X())}function X(){document.querySelectorAll(".lyric-line").forEach(((e,r)=>{e.className="lyric-line",r<t.f?e.classList.add("prev"):r===t.f?(e.classList.add("active"),e.scrollIntoView({behavior:"smooth",block:"center"})):r===t.f+1&&e.classList.add("next")}))}a()}();
+      !(function () {
+        var t = 15,
+          e = 'default_music_provider',
+          n = 'favorites',
+          a = 10,
+          i = {
+            r: localStorage.getItem(e) || 'tidal',
+            q: '',
+            p: 0,
+            o: !1,
+            n: !0,
+            m: [],
+            l: -1,
+            k: !1,
+            j: !1,
+            i: !1,
+            h: null,
+            g: [],
+            f: -1,
+            d: !1,
+            c: !1,
+            b: !1,
+            a: JSON.parse(localStorage.getItem(n)) || [],
+            z: -1
+          },
+          c = {
+            y: new Audio(),
+            x: document.getElementById('searchInput'),
+            A: document.getElementById('searchResults'),
+            B: document.getElementById('trackTitle'),
+            C: document.getElementById('artistName'),
+            D: document.getElementById('albumCover'),
+            E: document.getElementById('musicIcon'),
+            F: document.getElementById('playPause'),
+            G: document.getElementById('volumeBtn'),
+            H: document.getElementById('seekbar'),
+            I: document.getElementById('progress'),
+            J: document.getElementById('currentTime'),
+            K: document.getElementById('remainingTime'),
+            L: document.getElementById('lyricsToggle'),
+            M: document.getElementById('playerInfo'),
+            N: document.getElementById('lyricsInfo'),
+            O: document.getElementById('lyricsContent'),
+            P: document.getElementById('favoriteBtn'),
+            Q: document.getElementById('favoritesBtn'),
+            R: document.getElementById('favoritesColumn'),
+            S: document.getElementById('playFavoritesBtn')
+          };
+        function o() {
+          (clearTimeout(i.h),
+            (i.h = setTimeout(() => {
+              const t = c.x.value.trim();
+              t.length > 1 ? l(t) : u();
+            }, 500)));
+        }
+        function s(t) {
+          'Enter' === t.key && (clearTimeout(i.h), c.x.value.trim().length > 1 && l(c.x.value.trim()));
+        }
+        function r(t) {
+          c.A.contains(t.target) || t.target === c.x || (u(), c.R.classList.remove('active'));
+        }
+        async function l(e) {
+          ((i.q = e), (i.p = 0), (i.n = !0), (i.m = []), c.A.classList.add('active'), (c.A.innerHTML = '<div class="loading">Searching...</div>'));
+          const n = encodeURIComponent(e),
+            a = Math.floor(0 / t) + 1,
+            o =
+              'tidal' === i.r
+                ? '/api/music-search-1/'.concat(n, '&max=').concat(t, '&page=').concat(a)
+                : '/api/music-search-2/'.concat(n, '?max=').concat(t, '&offset=0');
+          try {
+            const t = await fetch(o);
+            !(function (t) {
+              if (((c.A.innerHTML = ''), !t || ('tidal' === i.r && !t.items) || ('soundcloud' === i.r && !t.results)))
+                return void (c.A.innerHTML = '<div class="loading">No results found</div>');
+              const e = d(t);
+              ((i.m = e),
+                (function (t) {
+                  t.forEach((t, e) => {
+                    const n = document.createElement('div');
+                    ((n.className = 'result-item'),
+                      (n.innerHTML = '\n              <div class="result-img">\n                <img src="'
+                        .concat(t.aa || '', '" alt="')
+                        .concat(
+                          t.V,
+                          '" crossorigin="anonymous" onerror="this.style.display=\'none\'">\n              </div>\n              <div class="result-info">\n                <div class="result-title">'
+                        )
+                        .concat(t.V, '</div>\n                <div class="result-artist">')
+                        .concat(t.U, '</div>\n              </div>\n            ')),
+                      n.addEventListener('click', () => {
+                        (m(t), u(), (c.x.value = ''), (e.z = -1));
+                      }),
+                      c.A.appendChild(n));
+                  });
+                })(e));
+            })(await t.json());
+          } catch (t) {
+            c.A.innerHTML = '<div class="error-message">Search failed. Please try again.</div>';
+          }
+        }
+        function d(t) {
+          return 'tidal' === i.r
+            ? t.items.map((t) => {
+                var e = (function (t) {
+                  return ['https:', '', 'resources.tidal.com', 'images', ...t.split('-'), '320x320.jpg'].join('/');
+                })(t.album.cover);
+                return {
+                  W: t.id,
+                  V: t.title,
+                  U: t.artists.map((t) => t.name).join(', '),
+                  aa: t.album ? e : null,
+                  Z: 'tidal',
+                  Y: '',
+                  X: t.mediaMetadata ? t.mediaMetadata.tags : []
+                };
+              })
+            : t.results.map((t) => ({ W: t.url.split('/').pop(), V: t.title, U: t.artist, aa: t.artwork, Z: 'soundcloud', Y: t.url, X: [] }));
+        }
+        function u() {
+          c.A.classList.remove('active');
+        }
+        function m(t) {
+          ((c.B.textContent = t.V),
+            (c.C.textContent = t.U),
+            (c.D.src = t.aa ? t.aa.replace('100x100', '600x600') : ''),
+            (c.D.style.display = t.aa ? 'block' : 'none'),
+            (c.E.style.display = t.aa ? 'none' : 'block'),
+            i.c && A(t.U, t.V),
+            localStorage.setItem('lastPlayed', JSON.stringify(t)));
+          const e = i.a.some((e) => e.title === t.V && e.artist === t.U);
+          ((i.b = e),
+            (c.P.className = e ? 'fa-solid fa-heart control-btn' : 'fa-regular fa-heart control-btn'),
+            'tidal' === t.Z
+              ? (async function (t) {
+                  let e = 'low';
+                  t.X && t.X.includes('LOSSLESS') ? (e = 'lossless') : t.X && t.X.includes('HIGH') && (e = 'high');
+                  try {
+                    const n = await fetch('/api/music-lyric-1/'.concat(e, '/').concat(t.W)),
+                      a = await n.json();
+                    a && a.streamUrl
+                      ? ((c.y.src = a.streamUrl), c.y.load(), c.y.play())
+                      : (c.A.innerHTML = '<div class="error-message">No stream URL found</div>');
+                  } catch (t) {
+                    c.A.innerHTML = '<div class="error-message">Failed to load track</div>';
+                  }
+                })(t)
+              : (async function (t) {
+                  const e = t.Y.split('/').slice(-2).join('/');
+                  try {
+                    const t = await fetch('/api/music-lyric-2/'.concat(e)),
+                      n = await t.json();
+                    n && n.streamUrl && ((c.y.src = n.streamUrl), c.y.load(), c.y.play());
+                  } catch (t) {
+                    c.A.innerHTML = '<div class="error-message">Track not available</div>';
+                  }
+                })(t));
+        }
+        function y() {
+          c.y.src || 0 === i.m.length ? c.y.src && (c.y.paused ? c.y.play() : c.y.pause()) : m(i.m[0]);
+        }
+        function f() {
+          ((i.i = !i.i), (c.y.muted = i.i), (c.G.className = i.i ? 'fa-solid fa-volume-xmark control-btn' : 'fa-solid fa-volume-high control-btn'));
+        }
+        function v(t) {
+          ((i.k = !0), h(t));
+        }
+        function p(t) {
+          i.k && h(t);
+        }
+        function g() {
+          i.k = !1;
+        }
+        function h(t) {
+          const e = c.H.getBoundingClientRect(),
+            n = Math.max(0, Math.min(1, (t.clientX - e.left) / e.width));
+          ((c.I.style.width = 100 * n + '%'), (c.y.currentTime = n * c.y.duration));
+        }
+        function L() {
+          ((c.K.textContent = '-' + b(c.y.duration)), (c.J.textContent = '0:00'));
+        }
+        function E() {
+          (c.F.classList.remove('fa-play'), c.F.classList.add('fa-pause'));
+        }
+        function x() {
+          (c.F.classList.remove('fa-pause'), c.F.classList.add('fa-play'));
+        }
+        function k() {
+          if (i.j) return ((c.y.currentTime = 0), void c.y.play());
+          (c.F.classList.remove('fa-pause'),
+            c.F.classList.add('fa-play'),
+            i.z >= 0 && i.z < i.a.length - 1 && (i.z < i.a.length - 1 ? (i.z++, C(i.z)) : ((i.z = 0), C(0))));
+        }
+        function I() {
+          if (!i.k) {
+            const t = (c.y.currentTime / c.y.duration) * 100;
+            ((c.I.style.width = t + '%'),
+              (c.J.textContent = b(c.y.currentTime)),
+              (c.K.textContent = '-' + b(c.y.duration - c.y.currentTime)),
+              (function (t) {
+                if (!i.d || 0 === i.g.length) return;
+                let e = -1;
+                for (let n = 0; n < i.g.length && !(i.g[n].time > t); n++) e = n;
+                e !== i.f &&
+                  ((i.f = e),
+                  document.querySelectorAll('.lyric-line').forEach((t, e) => {
+                    ((t.className = 'lyric-line'),
+                      e < i.f
+                        ? t.classList.add('prev')
+                        : e === i.f
+                          ? (t.classList.add('active'), t.scrollIntoView({ behavior: 'smooth', block: 'center' }))
+                          : e === i.f + 1 && t.classList.add('next'));
+                  }));
+              })(c.y.currentTime));
+          }
+        }
+        function b(t) {
+          if (isNaN(t) || t < 0) return '0:00';
+          const e = Math.floor(t / 60),
+            n = Math.floor(t % 60);
+          return ''
+            .concat(e, ':')
+            .concat(n < 10 ? '0' : '')
+            .concat(n);
+        }
+        function w() {
+          if (i.a.length >= a) return void alert('Maximum 10 favorites allowed!');
+          const t = { title: c.B.textContent, artist: c.C.textContent, artwork: c.D.src, genre: '' };
+          (i.b ? (i.a = i.a.filter((e) => e.title !== t.title || e.artist !== t.artist)) : i.a.push(t),
+            localStorage.setItem(n, JSON.stringify(i.a)),
+            (i.b = !i.b),
+            (c.P.className = i.b ? 'fa-solid fa-heart control-btn' : 'fa-regular fa-heart control-btn'),
+            T());
+        }
+        function B() {
+          (c.R.classList.toggle('active'), T());
+        }
+        function T() {
+          ((c.R.innerHTML =
+            '\n            <div class="favorites-title">Favorites</div>\n            <div class="play-favorites-btn" id="playFavoritesBtn">\n              <i class="fas fa-play"></i> Play Favorites\n            </div>\n            '.concat(
+              i.a
+                .map((t, e) =>
+                  '\n              <div class="favorite-item" data-index="'
+                    .concat(e, '">\n                <div class="result-img">\n                  <img src="')
+                    .concat(t.artwork.replace('100x100', '600x600'), '" alt="')
+                    .concat(
+                      t.title,
+                      '">\n                </div>\n                <div class="result-info">\n                  <div class="result-title">'
+                    )
+                    .concat(t.title, '</div>\n                  <div class="result-artist">')
+                    .concat(
+                      t.artist,
+                      '</div>\n                </div>\n                <i class="fa-solid fa-times remove-fav" data-action="remove"></i>\n                <i class="fa-solid fa-step-backward skip-prev" data-action="prev"></i>\n                <i class="fa-solid fa-step-forward skip-next" data-action="next"></i>\n              </div>\n            '
+                    )
+                )
+                .join(''),
+              ''
+            )),
+            c.R.querySelectorAll('.favorite-item').forEach((t) => {
+              const e = parseInt(t.dataset.index);
+              t.addEventListener('click', (t) => {
+                if (t.target.hasAttribute('data-action')) {
+                  t.stopPropagation();
+                  const n = t.target.getAttribute('data-action');
+                  'remove' === n
+                    ? M(e)
+                    : 'prev' === n
+                      ? (function (t) {
+                          const e = t > 0 ? t - 1 : i.a.length - 1;
+                          C(e);
+                        })(e)
+                      : 'next' === n &&
+                        (function (t) {
+                          const e = t < i.a.length - 1 ? t + 1 : 0;
+                          C(e);
+                        })(e);
+                } else C(e);
+              });
+            }));
+          const t = document.querySelector('#playFavoritesBtn');
+          t && t.addEventListener('click', N);
+        }
+        async function C(t) {
+          i.z = t;
+          const e = i.a[t];
+          ((c.B.textContent = e.title),
+            (c.C.textContent = e.artist),
+            (c.D.src = e.artwork ? e.artwork.replace('100x100', '600x600') : ''),
+            (c.D.style.display = e.artwork ? 'block' : 'none'),
+            (c.E.style.display = e.artwork ? 'none' : 'block'));
+          const n = i.a.some((t) => t.title === e.title && t.artist === e.artist);
+          ((i.b = n), (c.P.className = n ? 'fa-solid fa-heart control-btn' : 'fa-regular fa-heart control-btn'));
+          const a = encodeURIComponent(e.title + ' ' + e.artist),
+            o = 'tidal' === i.r ? '/api/music-search-1/'.concat(a, '&max=1&page=1') : '/api/music-search-2/'.concat(a, '?max=1&offset=0');
+          try {
+            const t = await fetch(o),
+              e = await t.json();
+            if (e) {
+              const t = d(e);
+              t.length > 0 && m(t[0]);
+            }
+          } catch (t) {
+            console.error('Failed to fetch favorite track:', t);
+          }
+        }
+        function M(t) {
+          (i.a.splice(t, 1), localStorage.setItem(n, JSON.stringify(i.a)), i.z >= i.a.length && (i.z = -1), T());
+        }
+        function N() {
+          0 !== i.a.length && C(0);
+        }
+        function S() {
+          ((i.c = !i.c),
+            i.c
+              ? ((c.M.style.display = 'none'),
+                (c.D.style.display = 'none'),
+                (c.E.style.display = 'none'),
+                (c.N.style.display = 'flex'),
+                A(c.C.textContent, c.B.textContent))
+              : ((c.M.style.display = 'flex'),
+                (c.D.style.display = 'Not Playing' === c.B.textContent ? 'none' : 'block'),
+                (c.E.style.display = 'Not Playing' === c.B.textContent ? 'block' : 'none'),
+                (c.N.style.display = 'none')));
+        }
+        async function A(t, e) {
+          ((c.O.textContent = 'Loading lyrics...'), (i.g = []), (i.f = -1), (i.d = !1));
+          const n = encodeURIComponent(''.concat(t, ' ').concat(e));
+          try {
+            const t = await fetch('/api/verbal-lyrics/'.concat(n)),
+              a = await t.json();
+            let o = null;
+            if (
+              (Array.isArray(a) &&
+                a.length > 0 &&
+                ((o = a.find((t) => t.syncedLyrics && t.trackName.toLowerCase() === e.toLowerCase())), !o && (o = a[0])),
+              o && o.syncedLyrics)
+            )
+              ((function (t) {
+                const e = /^\[(\d{2}):(\d{2})\.(\d{2,3})\](.*)/;
+                ((i.g = []),
+                  t.split('\n').forEach((t) => {
+                    const n = t.match(e);
+                    if (n) {
+                      const t = 60 * parseInt(n[1]) + parseInt(n[2]) + parseInt(3 === n[3].length ? n[3] : 10 * n[3]) / 1e3,
+                        e = n[4].trim();
+                      e && i.g.push({ time: t, text: e });
+                    }
+                  }));
+              })(o.syncedLyrics),
+                (c.O.innerHTML = ''),
+                i.g.forEach((t, e) => {
+                  const n = document.createElement('div');
+                  ((n.className = 'lyric-line'), (n.id = 'lyric-'.concat(e)), (n.textContent = t.text), c.O.appendChild(n));
+                }),
+                (i.d = !0));
+            else {
+              if (!o || !o.plainLyrics) throw new Error('No lyrics');
+              c.O.innerHTML = o.plainLyrics.replace(/\n/g, '<br>');
+            }
+          } catch (t) {
+            c.O.textContent = 'No lyrics available.';
+          }
+        }
+        (c.x.addEventListener('input', o),
+          c.x.addEventListener('keypress', s),
+          document.addEventListener('click', r),
+          c.F.addEventListener('click', y),
+          c.G.addEventListener('click', f),
+          c.H.addEventListener('mousedown', v),
+          document.addEventListener('mousemove', p),
+          document.addEventListener('mouseup', g),
+          c.L.addEventListener('click', S),
+          c.P.addEventListener('click', w),
+          c.Q.addEventListener('click', B),
+          c.S.addEventListener('click', N),
+          (function () {
+            (document.querySelector('#backward10')?.addEventListener('click', () => {
+              c.y.currentTime = Math.max(0, c.y.currentTime - 10);
+            }),
+              document.querySelector('#backward5')?.addEventListener('click', () => {
+                c.y.currentTime = Math.max(0, c.y.currentTime - 5);
+              }),
+              document.querySelector('#forward5')?.addEventListener('click', () => {
+                c.y.currentTime = Math.min(c.y.duration, c.y.currentTime + 5);
+              }),
+              document.querySelector('#forward10')?.addEventListener('click', () => {
+                c.y.currentTime = Math.min(c.y.duration, c.y.currentTime + 10);
+              }));
+            const t = document.querySelector('#loopToggle');
+            t.addEventListener('click', () => {
+              ((i.j = !i.j), (t.className = i.j ? 'fa-solid fa-repeat-1 control-btn' : 'fa-solid fa-repeat control-btn'));
+            });
+          })(),
+          c.y.addEventListener('loadedmetadata', L),
+          c.y.addEventListener('play', E),
+          c.y.addEventListener('pause', x),
+          c.y.addEventListener('ended', k),
+          c.y.addEventListener('timeupdate', I),
+          T());
+      })();
     </script>
   </body>
 </html>

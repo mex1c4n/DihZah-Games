@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
+@import url(https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap);
 body {
   display: flex;
   flex-direction: column;
@@ -9,7 +8,11 @@ body {
   margin: 0;
   background-color: #0a1d37;
   color: #fff;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   padding: 0;
   overflow-x: hidden;
   overflow-y: auto;
@@ -72,17 +75,17 @@ body::-webkit-scrollbar {
   justify-content: center;
 }
 .search-container input {
-  font-family: 'Inter', sans-serif;
+  font-family: Inter, sans-serif;
   width: 42vw;
   max-width: 520px;
   padding: 10px 22px;
   font-size: 14px;
   font-weight: 400;
   border: 2px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  color: #fff;
   background: #151a2d;
   border-radius: 50px;
-  transition: all 0.3s ease;
+  transition: 0.3s;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(10px);
 }
@@ -90,14 +93,14 @@ body::-webkit-scrollbar {
   background: rgba(5, 15, 28, 0.95);
   outline: 0;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-  border-color: #ffffff;
+  border-color: #fff;
   padding-left: calc(22px + 30px);
   padding-right: calc(22px + 30px);
   transform: translateY(-2px);
 }
 .search-container input:hover {
   box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35);
-  border-color: #ffffff;
+  border-color: #fff;
 }
 .category-container {
   position: fixed;
@@ -118,39 +121,36 @@ body::-webkit-scrollbar {
 .category-btn {
   padding: 9px 20px;
   background: #151a2d;
-  color: #ffffff;
+  color: #fff;
   border: 2px solid rgba(255, 255, 255, 0.25);
   border-radius: 20px;
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  font-family: 'Inter', sans-serif;
+  font-family: Inter, sans-serif;
   white-space: nowrap;
-  transition: all 0.3s ease;
+  transition: 0.3s;
   backdrop-filter: blur(8px);
 }
 .category-btn:hover {
   background: rgba(5, 15, 28, 0.95);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   transform: translateY(-3px);
-  border-color: #ffffff;
+  border-color: #fff;
 }
 .category-btn.active {
   background: rgba(5, 15, 28, 0.95);
-  border-color: #ffffff;
+  border-color: #fff;
   box-shadow: 0 4px 16px rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  color: #fff;
 }
 .game-container {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  padding-top: 150px;
-  padding-bottom: 30px;
   gap: 20px;
   width: 100%;
   max-width: 100%;
-  padding-left: 15px;
-  padding-right: 15px;
+  padding: 150px 15px 30px;
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -160,7 +160,7 @@ body::-webkit-scrollbar {
   height: 0;
   padding-bottom: 75%;
   overflow: hidden;
-  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   border-radius: 16px;
   animation: 0.5s ease-out forwards slideInFromLeft;
   background-color: transparent;
@@ -215,7 +215,7 @@ body::-webkit-scrollbar {
   bottom: 0;
   left: 0;
   right: 0;
-  background: transparent;
+  background: 0 0;
   color: #fff;
   text-align: center;
   padding: 28px 12px 8px;
@@ -224,7 +224,7 @@ body::-webkit-scrollbar {
   font-size: 13px;
   font-weight: 600;
   opacity: 0;
-  transition: all 0.3s ease;
+  transition: 0.3s;
 }
 .image-item:hover .label {
   opacity: 1;
@@ -244,7 +244,7 @@ body::-webkit-scrollbar {
   justify-content: center;
   cursor: pointer;
   opacity: 0;
-  transition: all 0.3s ease;
+  transition: 0.3s;
   z-index: 10;
   backdrop-filter: blur(8px);
 }
@@ -280,22 +280,22 @@ body::-webkit-scrollbar {
 .image-item.favorited .favorite-badge {
   display: flex;
 }
-.randomGameOpensBtn,
-.add-game-btn {
+.add-game-btn,
+.randomGameOpensBtn {
   position: fixed;
   top: 24px;
   z-index: 9999;
   padding: 10px 20px;
   background: #151a2d;
-  color: #ffffff;
+  color: #fff;
   border: 2px solid rgba(255, 255, 255, 0.25);
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
   border-radius: 16px;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
+  font-family: Inter, sans-serif;
+  transition: 0.3s;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -307,12 +307,12 @@ body::-webkit-scrollbar {
 .add-game-btn {
   right: 20px;
 }
-.randomGameOpensBtn:hover,
-.add-game-btn:hover {
+.add-game-btn:hover,
+.randomGameOpensBtn:hover {
   transform: scale(1.08) translateY(-2px);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
   background: rgba(5, 15, 28, 0.95);
-  border-color: #ffffff;
+  border-color: #fff;
 }
 .popup-overlay {
   display: none;
@@ -338,7 +338,7 @@ body::-webkit-scrollbar {
   max-width: 500px;
   width: 90%;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
-  animation: popupSlideIn 0.3s ease;
+  animation: 0.3s popupSlideIn;
   backdrop-filter: blur(15px);
 }
 .popup-content.small {
@@ -358,7 +358,7 @@ body::-webkit-scrollbar {
   color: #fff;
 }
 .popup-close {
-  background: none;
+  background: 0 0;
   border: none;
   color: #fff;
   font-size: 28px;
@@ -370,7 +370,7 @@ body::-webkit-scrollbar {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
+  transition: 0.3s;
   border-radius: 50%;
 }
 .popup-close:hover {
@@ -396,18 +396,18 @@ body::-webkit-scrollbar {
   color: #fff;
   border-radius: 12px;
   font-size: 14px;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
+  font-family: Inter, sans-serif;
+  transition: 0.3s;
   box-sizing: border-box;
   backdrop-filter: blur(8px);
 }
-.form-group input[type="file"] {
+.form-group input[type='file'] {
   padding: 0;
   cursor: pointer;
-  background: transparent;
+  background: 0 0;
   border: none;
 }
-.form-group input[type="file"]::file-selector-button {
+.form-group input[type='file']::file-selector-button {
   padding: 10px 16px;
   background: rgba(10, 29, 55, 0.6);
   color: #fff;
@@ -416,11 +416,11 @@ body::-webkit-scrollbar {
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
+  font-family: Inter, sans-serif;
+  transition: 0.3s;
   margin-right: 12px;
 }
-.form-group input[type="file"]::file-selector-button:hover {
+.form-group input[type='file']::file-selector-button:hover {
   background: rgba(15, 35, 65, 0.8);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
   border-color: rgba(255, 255, 255, 0.4);
@@ -428,7 +428,7 @@ body::-webkit-scrollbar {
 }
 .form-group input:focus,
 .form-group select:focus {
-  outline: none;
+  outline: 0;
   background: rgba(15, 35, 65, 0.8);
   border-color: rgba(255, 255, 255, 0.4);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
@@ -463,8 +463,8 @@ body::-webkit-scrollbar {
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
+  font-family: Inter, sans-serif;
+  transition: 0.3s;
   backdrop-filter: blur(8px);
 }
 .submit-btn:hover {
@@ -488,8 +488,8 @@ body::-webkit-scrollbar {
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
+  font-family: Inter, sans-serif;
+  transition: 0.3s;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -530,7 +530,7 @@ body::-webkit-scrollbar {
   color: #fff;
   border-radius: 12px;
   font-size: 14px;
-  font-family: 'Inter', sans-serif;
+  font-family: Inter, sans-serif;
   backdrop-filter: blur(8px);
 }
 .copy-btn {
@@ -542,8 +542,8 @@ body::-webkit-scrollbar {
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
+  font-family: Inter, sans-serif;
+  transition: 0.3s;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -568,14 +568,14 @@ body::-webkit-scrollbar {
   margin: 20px auto;
   display: block;
   background: rgba(10, 29, 55, 0.6);
-  color: white;
+  color: #fff;
   border: 2px solid rgba(255, 255, 255, 0.25);
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
   border-radius: 16px;
-  font-family: 'Inter', sans-serif;
-  transition: all 0.3s ease;
+  font-family: Inter, sans-serif;
+  transition: 0.3s;
   backdrop-filter: blur(10px);
 }
 #loadMoreBtn:hover {

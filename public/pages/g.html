@@ -27,39 +27,28 @@
     <link rel="stylesheet" type="text/css" href="/storage/css/games.css" />
     <meta name="description" content="Pete Zah, game on" />
     <meta name="keywords" content="Proxy, Unblocker, Pete Zah Unblocker, Pete Zah Games, Pete Zah" />
+    <link rel="stylesheet" href="/storage/css/font-obfuscation.css" />
+    <script>
+      window.FONT_OBFUSCATION_CONFIG = { enabled: !0, defaultFont: 'plusjakartasans', obfuscatePlaceholders: !0 };
+    </script>
+    <script src="/storage/js/font-obfuscation-runtime.js"></script>
   </head>
   <body>
     <noscript
       ><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WPH7NCG4" height="0" width="0" style="display: none; visibility: hidden"></iframe
     ></noscript>
     <div class="god-rays"></div>
-    
-    <button class="randomGameOpensBtn" onclick="randomGameOpen()">
-      <i class="fas fa-dice"></i> Random Game
-    </button>
-    
-    <button class="add-game-btn" onclick="openAddGamePopup()">
-      <i class="fas fa-plus"></i> Add Game
-    </button>
-    
-    <div class="search-container">
-      <input type="text" id="search-games" placeholder="Search games..." onkeyup="filterItems()" />
-    </div>
-    
+    <button class="randomGameOpensBtn" onclick="randomGameOpen()"><i class="fas fa-dice"></i> Random Game</button>
+    <button class="add-game-btn" onclick="openAddGamePopup()"><i class="fas fa-plus"></i> Add Game</button>
+    <div class="search-container"><input type="text" id="search-games" placeholder="Search games..." onkeyup="filterItems()" /></div>
     <div class="category-container">
-      <button class="category-btn active" data-category="">All</button>
-      <button class="category-btn" data-category="action">Action</button>
-      <button class="category-btn" data-category="racing">Racing</button>
-      <button class="category-btn" data-category="strategy">Strategy</button>
-      <button class="category-btn" data-category="sports">Sports</button>
-      <button class="category-btn" data-category="skill">Skill</button>
-      <button class="category-btn" data-category="shooting">Shooting</button>
-      <button class="category-btn" data-category="2 player">2 Player</button>
+      <button class="category-btn active" data-category="">All</button> <button class="category-btn" data-category="action">Action</button>
+      <button class="category-btn" data-category="racing">Racing</button> <button class="category-btn" data-category="strategy">Strategy</button>
+      <button class="category-btn" data-category="sports">Sports</button> <button class="category-btn" data-category="skill">Skill</button>
+      <button class="category-btn" data-category="shooting">Shooting</button> <button class="category-btn" data-category="2 player">2 Player</button>
       <button class="category-btn" data-category="io">Io</button>
     </div>
-    
     <div class="game-container" id="imageContainer"></div>
-
     <div id="addGamePopup" class="popup-overlay">
       <div class="popup-content">
         <div class="popup-header">
@@ -68,16 +57,13 @@
         </div>
         <form id="addGameForm" onsubmit="addCustomGame(event)">
           <div class="form-group">
-            <label for="gameTitle">Game Title</label>
-            <input type="text" id="gameTitle" required placeholder="Enter game name">
+            <label for="gameTitle">Game Title</label> <input type="text" id="gameTitle" required placeholder="Enter game name" />
           </div>
           <div class="form-group">
-            <label for="gameUrl">Game URL</label>
-            <input type="url" id="gameUrl" required placeholder="https://example.com/game">
+            <label for="gameUrl">Game URL</label> <input type="url" id="gameUrl" required placeholder="https://example.com/game" />
           </div>
           <div class="form-group">
-            <label for="gameImage">Game Image</label>
-            <input type="file" id="gameImage" required accept="image/*">
+            <label for="gameImage">Game Image</label> <input type="file" id="gameImage" required accept="image/*" />
             <div id="imagePreview" class="image-preview"></div>
           </div>
           <div class="form-group">
@@ -98,7 +84,6 @@
         </form>
       </div>
     </div>
-
     <div id="gameOptionsPopup" class="popup-overlay">
       <div class="popup-content small">
         <div class="popup-header">
@@ -106,19 +91,12 @@
           <button class="popup-close" onclick="closeGameOptionsPopup()">&times;</button>
         </div>
         <div class="options-menu">
-          <button class="option-btn" onclick="toggleFavorite()">
-            <i class="far fa-star"></i> <span id="favoriteText">Favorite</span>
-          </button>
-          <button class="option-btn" onclick="shareGame()">
-            <i class="fas fa-share"></i> Share Game
-          </button>
-          <button class="option-btn remove" onclick="removeGame()">
-            <i class="fas fa-trash"></i> Remove Game
-          </button>
+          <button class="option-btn" onclick="toggleFavorite()"><i class="far fa-star"></i> <span id="favoriteText">Favorite</span></button>
+          <button class="option-btn" onclick="shareGame()"><i class="fas fa-share"></i> Share Game</button>
+          <button class="option-btn remove" onclick="removeGame()"><i class="fas fa-trash"></i> Remove Game</button>
         </div>
       </div>
     </div>
-
     <div id="sharePopup" class="popup-overlay">
       <div class="popup-content small">
         <div class="popup-header">
@@ -128,15 +106,12 @@
         <div class="share-content">
           <p>Share this game with others:</p>
           <div class="share-link-container">
-            <input type="text" id="shareLink" readonly>
-            <button class="copy-btn" onclick="copyShareLink()">
-              <i class="fas fa-copy"></i> Copy
-            </button>
+            <input type="text" id="shareLink" readonly="readonly" />
+            <button class="copy-btn" onclick="copyShareLink()"><i class="fas fa-copy"></i> Copy</button>
           </div>
         </div>
       </div>
     </div>
-    
     <script type="text/javascript">
       atOptions = { key: 'fee48967b89db2d0bd32a6c670ffa744', format: 'iframe', height: 50, width: 320, params: {} };
     </script>
