@@ -26,3 +26,11 @@ pre,
 svg[data-lucide] {
   font-family: inherit !important;
 }
+
+.ob-p,
+.obfuscated {
+  font-family: 'plusjakartasans-obf', sans-serif !important;
+  font-variant-ligatures: none !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+}
