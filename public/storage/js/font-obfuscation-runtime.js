@@ -39,8 +39,12 @@
     "option",
     "select *",
     "option *",
+    "sidebar",
+    ".sidebar",
+    ".sidebar *",
     ".popup",
     ".popup *",
+    ".widget-button",
     ".popup-content",
     ".popup-content *"
   ],
