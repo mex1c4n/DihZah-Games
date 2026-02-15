@@ -46,7 +46,11 @@
     ".popup *",
     ".widget-button",
     ".popup-content",
-    ".popup-content *"
+    ".popup-content *",
+    "ad",
+    "google",
+    "data-google *",
+    "data-google"
   ],
     forceObfuscateSelectors: ['.obfuscated', '.ob-p', '[data-obfuscate]', '.tab-title', '.menu-text', '.ui-text'],
     inputElements: []
