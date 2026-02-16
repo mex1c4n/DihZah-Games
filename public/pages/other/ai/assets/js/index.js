@@ -521,7 +521,7 @@ sendMsg.addEventListener('click', () => {
   isFetching = true;
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
-  fetch('https://ai.backend.petezahgames.com/api/generate', {
+  fetch('/api/ai/chat', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
