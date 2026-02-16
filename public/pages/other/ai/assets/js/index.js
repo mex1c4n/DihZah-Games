@@ -521,7 +521,7 @@ sendMsg.addEventListener('click', () => {
   isFetching = true;
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
-  fetch('/api/ai/chat', {
+  fetch('/api/ai/chat/api/generate', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
