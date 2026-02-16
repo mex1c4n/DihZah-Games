@@ -36,7 +36,7 @@ import { signupHandler } from './server/api/signup.js';
 import db from './server/db.js';
 import setupExternalApis from './external-apis.js';
 import { blockIPKernel } from './xdp-integration.js'
-import setupFontObfuscation from './font-obfuscation-setup.js';
+import setupFontObfuscation, { obfuscateHtmlKeywords, shouldObfuscateFile } from './font-obfuscation-setup.js';
 
 const { createBareServer } = bareServerPkg;
 
@@ -776,6 +776,16 @@ app.use((req, res, next) => {
   next();
 });
 
+function obfuscateHtmlText(html) {
+  return html.replace(/>([^<]+)</g, (match, text) => {
+    if (!text.trim()) return match;
+    if (/^[\s\n\r]*$/.test(text)) return match;
+    return `>${obfuscateText(text)}<`;
+  }).replace(/\s(title|placeholder|alt)="([^"]*)"/g, (match, attr, value) => {
+    return ` ${attr}="${obfuscateText(value)}"`;
+  });
+}
+
 app.use((req, res, next) => {
   let filePath;
 
@@ -826,6 +836,10 @@ app.use((req, res, next) => {
       processed = processed.replace('<head>', `<head>${fontObfuscationInjection}`);
     } else {
       processed = `<!DOCTYPE html><html><head>${fontObfuscationInjection}</head><body>${processed}</body></html>`;
+    }
+
+    if (shouldObfuscateFile(filePath)) {
+      processed = obfuscateHtmlKeywords(processed);
     }
 
     processedHtmlCache.set(cacheKey, processed);

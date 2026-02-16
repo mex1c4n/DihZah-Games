@@ -53,6 +53,8 @@
     "data-google",
     ".google-anno-sa-qtx",
     ".google-anno-sa-qtx *",
+    "iframe",
+    "img"
   ],
     forceObfuscateSelectors: ['.obfuscated', '.ob-p', '[data-obfuscate]', '.tab-title', '.menu-text', '.ui-text'],
     inputElements: []
