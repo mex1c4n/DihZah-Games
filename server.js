@@ -1578,6 +1578,7 @@ const pfpLimiter = rateLimit({
  keyGenerator: (req) => req.session.user?.id || ipKeyGenerator(req.ip),
  message: 'Too many profile picture uploads, try again later.'
 });
+
 app.post('/api/upload-profile-pic', pfpLimiter, (req, res) => {
  if (!req.session.user) return res.status(401).json({ error: 'Unauthorized' });
  try {

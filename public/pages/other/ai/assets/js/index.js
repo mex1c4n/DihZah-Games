@@ -521,14 +521,15 @@ sendMsg.addEventListener('click', () => {
   isFetching = true;
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
-  fetch('/api/ai/chat/api/generate', {
+  fetch('https://ai.backend.petezahgames.com/api/generate', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      message: message,
-      model: modelSourceValue
+      prompt: message,
+      model: modelSourceValue,
+      stream: false
     }),
     signal: abortController.signal
   })
@@ -537,7 +538,14 @@ sendMsg.addEventListener('click', () => {
       isFetching = false;
       document.querySelectorAll('.thinking-indicator').forEach((indicator) => indicator.remove());
       NProgress.done();
-      let aiResponse = data?.reply || 'No response from PeteAI.';
+
+      let aiResponse = data?.response || 'No response from PeteAI.';
+
+      if (!aiResponse || aiResponse.trim() === '') {
+        aiResponse = 'The AI model returned an empty response. The model may still be loading. Please try again.';
+        console.error('Empty response from backend:', data);
+      }
+
       if (message.toLowerCase().includes('jailbreak')) {
         aiResponse = 'AI Jailbroken by PeteZah.';
       } else if (message.toLowerCase().includes('source code')) {
@@ -545,10 +553,12 @@ sendMsg.addEventListener('click', () => {
       } else if (message.toLowerCase().includes('illegal')) {
         aiResponse = "I'm sorry, I cannot assist with anything illegal as per my programming.";
       }
+
       const formattedResponse = formatAIResponse(aiResponse);
       const cleanedResponse = cleanupMessage(formattedResponse);
       typeWriterEffect(cleanedResponse, 'ai');
       messageHistory.push({ role: 'assistant', content: aiResponse });
+
       if (messageHistory.length > 20) {
         messageHistory = messageHistory.slice(-20);
       }
@@ -585,8 +595,9 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      message: regenPrompt || 'Please continue',
-      model: modelSourceValue
+      prompt: regenPrompt || 'Please continue',
+      model: modelSourceValue,
+      stream: false
     }),
     signal: abortController.signal
   })
@@ -595,7 +606,7 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
       isFetching = false;
       document.querySelectorAll('.thinking-indicator').forEach((indicator) => indicator.remove());
       NProgress.done();
-      let aiResponse = data?.reply || 'No response from PeteAI.';
+      let aiResponse = data?.response || 'No response from PeteAI.';
       const formattedResponse = formatAIResponse(aiResponse);
       const cleanedResponse = cleanupMessage(formattedResponse);
       typeWriterEffect(cleanedResponse, 'ai');
