@@ -115,23 +115,23 @@
     </div>
     <div class="game-container" id="imageContainer"></div>
     <div id="addGamePopup" class="popup-overlay">
-      <div class="popup-content ob-p">
-        <div class="popup-header">
-          <h2>Add Custom Game</h2>
+      <div class="popup-content" data-no-obfuscate>
+        <div class="popup-header" data-no-obfuscate>
+          <h2 data-no-obfuscate>Add Custom Game</h2>
           <button class="popup-close" onclick="closeAddGamePopup()">&times;</button>
         </div>
-        <form id="addGameForm" onsubmit="addCustomGame(event)">
-          <div class="form-group">
-            <label for="gameTitle">Game Title</label> <input type="text" id="gameTitle" required placeholder="Enter game name" />
+        <form id="addGameForm" onsubmit="addCustomGame(event)" data-no-obfuscate>
+          <div class="form-group" data-no-obfuscate>
+            <label for="gameTitle" data-no-obfuscate>Game Title</label> <input type="text" id="gameTitle" required placeholder="Enter game name" data-no-obfuscate/>
           </div>
-          <div class="form-group">
-            <label for="gameUrl">Game URL</label> <input type="url" id="gameUrl" required placeholder="https://example.com/game" />
+          <div class="form-group" data-no-obfuscate>
+            <label for="gameUrl" data-no-obfuscate>Game URL</label> <input type="url" id="gameUrl" required placeholder="https://example.com/game" data-no-obfuscate/>
           </div>
-          <div class="form-group">
-            <label for="gameImage">Game Image</label> <input type="file" id="gameImage" required accept="image/*" />
-            <div id="imagePreview" class="image-preview"></div>
+          <div class="form-group" data-no-obfuscate>
+            <label for="gameImage" data-no-obfuscate>Game Image</label> <input type="file" id="gameImage" required accept="image/*" data-no-obfuscate/>
+            <div id="imagePreview" class="image-preview" data-no-obfuscate></div>
           </div>
-          <div class="form-group">
+          <div class="form-group" data-no-obfuscate>
             <label for="gameCategory">Category</label>
             <select id="gameCategory" required>
               <option value="">Select Category</option>
@@ -145,7 +145,7 @@
               <option value="io">Io</option>
             </select>
           </div>
-          <button type="submit" class="submit-btn">Add Game</button>
+          <button type="submit" class="submit-btn" data-no-obfuscate>Add Game</button>
         </form>
       </div>
     </div>
