@@ -1,3 +1,4 @@
+
 import { baremuxPath } from '@mercuryworkshop/bare-mux/node';
 import { epoxyPath } from '@mercuryworkshop/epoxy-transport';
 import { scramjetPath } from '@mercuryworkshop/scramjet/path';
@@ -1314,6 +1315,85 @@ const authLimiter = rateLimit({
  }
 });
 
+const aiLimiter = rateLimit({
+ windowMs: 60000,
+ max: (req) => {
+   const token = extractToken(req);
+   const ip = toIPv4(null, req);
+   const reputation = ipReputation.get(ip);
+   if (reputation && reputation.score < -50) return 5;
+   return verifyToken(token, req) ? 100 : 20;
+ },
+ keyGenerator: (req) => {
+   const token = extractToken(req);
+   if (verifyToken(token, req)) return `token:${token.slice(0, 16)}`;
+   const ip = toIPv4(null, req);
+   if (req.session?.user?.id) return `user:${req.session.user.id}`;
+   return ip;
+ },
+ handler: (req, res) => {
+   const ip = toIPv4(null, req);
+   updateIPReputation(ip, -3);
+   shield.incrementBlocked(ip, 'ai_rate_limit');
+   res.status(429).json({ error: 'Too many AI requests' });
+ }
+});
+
+const OLLAMA_URL = 'https://ai.backend.petezahgames.com';
+
+app.post('/api/ai/chat', aiLimiter, express.json({ limit: '100kb' }), async (req, res) => {
+  const ip = toIPv4(null, req);
+  const { message, model = 'llama3.2' } = req.body;
+  
+  if (!message || typeof message !== 'string') {
+    updateIPReputation(ip, -2);
+    return res.status(400).json({ error: 'Invalid message' });
+  }
+  
+  if (message.length > 4000) {
+    updateIPReputation(ip, -5);
+    return res.status(400).json({ error: 'Message too long' });
+  }
+  
+  try {
+    const response = await fetch(`${OLLAMA_URL}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'llama3.2',
+        prompt: message,
+        stream: false
+      })
+    });
+    
+    if (!response.ok) {
+      console.error('Ollama error:', response.status);
+      updateIPReputation(ip, -1);
+      return res.status(response.status).json({ 
+        error: 'AI service temporarily unavailable' 
+      });
+    }
+    
+    const data = await response.json();
+    
+    if (!data || !data.response) {
+      updateIPReputation(ip, -1);
+      return res.status(500).json({ error: 'Invalid AI response' });
+    }
+    
+    res.status(200).json({ 
+      reply: data.response,
+      model: 'llama3.2',
+      timestamp: Date.now()
+    });
+    
+  } catch (error) {
+    console.error('AI chat error:', error.message);
+    updateIPReputation(ip, -1);
+    shield.incrementBlocked(ip, 'ai_exception');
+    res.status(500).json({ error: 'AI request failed' });
+  }
+});
 
 const apiLimiter = rateLimit({
  windowMs: 15000,

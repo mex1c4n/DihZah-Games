@@ -34,25 +34,19 @@
     <div class="god-rays"></div>
     <div class="chat-container">
       <div class="chat-header">
-        PeteAI AI <span class="version"><i class="fas fa-flask"></i> credits to <a href="https://usewaves.site" target="_blank">Waves</a></span>
+        PeteAI <span class="version"><i class="fas fa-flask"></i> Powered by Llama 3.2</span>
       </div>
       <div class="branding">
-        <img src="/storage/images/logo-png-removebg-preview.png" alt="Waves AI Logo" />
+        <img src="/storage/images/logo-png-removebg-preview.png" alt="Pete AI Logo" />
         <div>Pete AI</div>
       </div>
       <div class="chat-options">
         <div class="option">
           <label for="modelSelector"></label>
           <div class="selector" id="modelSelector">
-            <div class="selector-selected">Llama 3.1 8B Instant</div>
+            <div class="selector-selected">Llama 3.2 3B</div>
             <div class="selector-options">
-              <div data-value="llama-3.1-8b-instant">Llama 3.1 8B Instant</div>
-              <div data-value="llama-3.3-70b-specdec">Llama 3.3 70B SpecDec</div>
-              <div data-value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile</div>
-              <div data-value="qwen-2.5-32b">Qwen 2.5 32B</div>
-              <div data-value="deepseek-r1-distill-llama-70b">Deepseek R1 Distill Llama 70B</div>
-              <div data-value="gemma2-9b-it">Gemma2 9B IT</div>
-              <div data-value="mixtral-8x7b-32768">Mixtral 8x7B 32768</div>
+              <div data-value="llama3.2">Llama 3.2 3B</div>
             </div>
           </div>
         </div>
@@ -61,7 +55,8 @@
       <div class="suggestions-container" id="suggestionsContainer"></div>
       <div class="chat-input">
         <input type="text" id="aiInput" placeholder="What would you like to talk about?" autocomplete="off" />
-        <input type="file" id="imageUpload" accept="image/*" style="display: none" /> <button id="sendMsg"><i class="fas fa-arrow-up"></i></button>
+        <input type="file" id="imageUpload" accept="image/*" style="display: none" /> 
+        <button id="sendMsg"><i class="fas fa-arrow-up"></i></button>
       </div>
     </div>
     <div class="social-icons">
