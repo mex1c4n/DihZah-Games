@@ -1567,6 +1567,66 @@ app.get('/results/:query', async (req, res) => {
  }
 });
 
+app.use('/api/generate', cors({
+  origin: '*',
+  methods: ['POST'],
+  allowedHeaders: ['Content-Type']
+}));
+
+const aiLimiter = rateLimit({
+  windowMs: 60000,
+  max: 20,
+  keyGenerator: (req) => toIPv4(null, req),
+  handler: (req, res) => {
+    const ip = toIPv4(null, req);
+    updateIPReputation(ip, -3);
+    shield.incrementBlocked(ip, 'ai_rate_limit');
+    res.status(429).json({ error: 'Too many AI requests' });
+  }
+});
+
+app.post('/api/generate', aiLimiter, express.json({ limit: '1mb' }), async (req, res) => {
+  const ip = toIPv4(null, req);
+  
+  if (checkCircuitBreaker(ip)) {
+    shield.incrementBlocked(ip, 'circuit_open');
+    return res.status(429).json({ error: 'Too many requests' });
+  }
+  
+  try {
+    const { prompt, model, stream } = req.body;
+    
+    if (!prompt || typeof prompt !== 'string' || prompt.length > 10000) {
+      return res.status(400).json({ error: 'Invalid prompt' });
+    }
+    
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 120000);
+    
+    const response = await fetch('https://ai.backend.petezahgames.com/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt: prompt.trim(),
+        model: model || 'llama3.2',
+        stream: false
+      }),
+      signal: controller.signal
+    });
+    
+    clearTimeout(timeout);
+    
+    const data = await response.json();
+    res.json(data);
+    
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      return res.status(504).json({ error: 'Request timeout' });
+    }
+    console.error('AI proxy error:', error.message);
+    res.status(500).json({ error: 'AI service unavailable' });
+  }
+});
 
 const signupLimiter = rateLimit({ windowMs: 3600000, max: 3, message: 'Too many accounts created from this IP, try again later.' });
 app.post('/api/signup', signupLimiter, signupHandler);
