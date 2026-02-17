@@ -522,18 +522,17 @@ sendMsg.addEventListener('click', () => {
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
   
-  let systemPrompt = "You are PeteAI, a helpful AI assistant. Remember the full conversation context and refer back to previous messages when relevant.";
-  let fullPrompt = systemPrompt + "\n\n";
+  let conversationPrompt = "Continue this conversation. Pay close attention to previous messages and refer to them when answering.\n\n";
   
   for (let i = 0; i < messageHistory.length; i++) {
     const msg = messageHistory[i];
     if (msg.role === 'user') {
-      fullPrompt += "User: " + msg.content + "\n";
+      conversationPrompt += "Human: " + msg.content + "\n\n";
     } else if (msg.role === 'assistant') {
-      fullPrompt += "Assistant: " + msg.content + "\n";
+      conversationPrompt += "Assistant: " + msg.content + "\n\n";
     }
   }
-  fullPrompt += "Assistant:";
+  conversationPrompt += "Assistant:";
   
   fetch('/api/generate', {
     method: 'POST',
@@ -541,9 +540,10 @@ sendMsg.addEventListener('click', () => {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      prompt: fullPrompt,
+      prompt: conversationPrompt,
       model: modelSourceValue,
-      stream: false
+      stream: false,
+      system: "You are a helpful assistant. Always refer back to previous messages in the conversation when relevant. If the user mentions 'past messages' or 'previous numbers' or similar, you MUST look at the conversation history above to find that information."
     }),
     signal: abortController.signal
   })
@@ -604,22 +604,21 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
   
-  let systemPrompt = "You are PeteAI, a helpful AI assistant. Remember the full conversation context and refer back to previous messages when relevant.";
-  let fullPrompt = systemPrompt + "\n\n";
+  let conversationPrompt = "Continue this conversation. Pay close attention to previous messages and refer to them when answering.\n\n";
   
   for (let i = 0; i < messageHistory.length; i++) {
     const msg = messageHistory[i];
     if (msg.role === 'user') {
-      fullPrompt += "User: " + msg.content + "\n";
+      conversationPrompt += "Human: " + msg.content + "\n\n";
     } else if (msg.role === 'assistant') {
-      fullPrompt += "Assistant: " + msg.content + "\n";
+      conversationPrompt += "Assistant: " + msg.content + "\n\n";
     }
   }
   
   if (regenPrompt) {
-    fullPrompt += "User: " + regenPrompt + "\n";
+    conversationPrompt += "Human: " + regenPrompt + "\n\n";
   }
-  fullPrompt += "Assistant:";
+  conversationPrompt += "Assistant:";
   
   fetch('/api/generate', {
     method: 'POST',
@@ -627,9 +626,10 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      prompt: fullPrompt,
+      prompt: conversationPrompt,
       model: modelSourceValue,
-      stream: false
+      stream: false,
+      system: "You are a helpful assistant. Always refer back to previous messages in the conversation when relevant. If the user mentions 'past messages' or 'previous numbers' or similar, you MUST look at the conversation history above to find that information."
     }),
     signal: abortController.signal
   })
