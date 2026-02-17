@@ -68,6 +68,10 @@ function shouldObfuscateText(text) {
 export function shouldObfuscateFile(filePath) {
   const fileName = path.basename(filePath);
   
+  if (filePath.includes('/pages/other/interpreter/')) {
+    return false;
+  }
+  
   if (OBFUSCATE_FILES.includes(fileName)) {
     return true;
   }

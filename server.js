@@ -800,6 +800,11 @@ app.use((req, res, next) => {
 
   if (!fs.existsSync(filePath)) return next();
 
+  // Skip obfuscation for interpreter page
+  if (req.path.includes('/pages/other/interpreter/')) {
+    return res.sendFile(filePath);
+  }
+
   const stat = fs.statSync(filePath);
   const cacheKey = `${filePath}:${stat.mtimeMs}`;
 
