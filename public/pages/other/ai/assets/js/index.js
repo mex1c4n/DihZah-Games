@@ -522,16 +522,19 @@ sendMsg.addEventListener('click', () => {
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
   
+  const conversationContext = messageHistory.map(msg => `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}`).join('\n');
+  const contextualPrompt = conversationContext + '\nUser: ' + message + '\nAssistant:';
+  
   fetch('/api/generate', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      prompt: message,
+      prompt: contextualPrompt,
       model: modelSourceValue,
       stream: false,
-      messages: messageHistory  
+      context: messageHistory
     }),
     signal: abortController.signal
   })
@@ -592,16 +595,19 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
   
+  const conversationContext = messageHistory.map(msg => `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}`).join('\n');
+  const contextualPrompt = conversationContext + '\nUser: ' + (regenPrompt || 'Please continue') + '\nAssistant:';
+  
   fetch('/api/generate', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      prompt: regenPrompt || 'Please continue',
+      prompt: contextualPrompt,
       model: modelSourceValue,
       stream: false,
-      messages: messageHistory  
+      context: messageHistory
     }),
     signal: abortController.signal
   })
