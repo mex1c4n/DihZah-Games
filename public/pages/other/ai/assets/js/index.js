@@ -508,8 +508,8 @@ sendMsg.addEventListener('click', () => {
   aiInput.value = '';
   aiInput.disabled = true;
   messageHistory.push({ role: 'user', content: message });
-  if (messageHistory.length > 20) {
-    messageHistory = messageHistory.slice(-20);
+  if (messageHistory.length > 40) {
+    messageHistory = messageHistory.slice(-40);
   }
   const thinkingIndicator = document.createElement('div');
   thinkingIndicator.classList.add('message', 'ai-message', 'thinking-indicator');
@@ -521,6 +521,7 @@ sendMsg.addEventListener('click', () => {
   isFetching = true;
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
+  
   fetch('/api/generate', {
     method: 'POST',
     headers: {
@@ -529,7 +530,8 @@ sendMsg.addEventListener('click', () => {
     body: JSON.stringify({
       prompt: message,
       model: modelSourceValue,
-      stream: false
+      stream: false,
+      messages: messageHistory  
     }),
     signal: abortController.signal
   })
@@ -559,8 +561,8 @@ sendMsg.addEventListener('click', () => {
       typeWriterEffect(cleanedResponse, 'ai');
       messageHistory.push({ role: 'assistant', content: aiResponse });
 
-      if (messageHistory.length > 20) {
-        messageHistory = messageHistory.slice(-20);
+      if (messageHistory.length > 40) {
+        messageHistory = messageHistory.slice(-40);
       }
     })
     .catch((err) => {
@@ -589,7 +591,8 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
   isFetching = true;
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
-  fetch('/api/ai/chat', {
+  
+  fetch('/api/generate', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -597,7 +600,8 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
     body: JSON.stringify({
       prompt: regenPrompt || 'Please continue',
       model: modelSourceValue,
-      stream: false
+      stream: false,
+      messages: messageHistory  
     }),
     signal: abortController.signal
   })
@@ -611,8 +615,8 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
       const cleanedResponse = cleanupMessage(formattedResponse);
       typeWriterEffect(cleanedResponse, 'ai');
       messageHistory.push({ role: 'assistant', content: aiResponse });
-      if (messageHistory.length > 20) {
-        messageHistory = messageHistory.slice(-20);
+      if (messageHistory.length > 40) {
+        messageHistory = messageHistory.slice(-40);
       }
     })
     .catch((err) => {
