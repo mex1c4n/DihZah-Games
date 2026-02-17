@@ -522,8 +522,18 @@ sendMsg.addEventListener('click', () => {
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
   
-  const conversationContext = messageHistory.map(msg => `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}`).join('\n');
-  const contextualPrompt = conversationContext + '\nUser: ' + message + '\nAssistant:';
+  let systemPrompt = "You are PeteAI, a helpful AI assistant. Remember the full conversation context and refer back to previous messages when relevant.";
+  let fullPrompt = systemPrompt + "\n\n";
+  
+  for (let i = 0; i < messageHistory.length; i++) {
+    const msg = messageHistory[i];
+    if (msg.role === 'user') {
+      fullPrompt += "User: " + msg.content + "\n";
+    } else if (msg.role === 'assistant') {
+      fullPrompt += "Assistant: " + msg.content + "\n";
+    }
+  }
+  fullPrompt += "Assistant:";
   
   fetch('/api/generate', {
     method: 'POST',
@@ -531,10 +541,9 @@ sendMsg.addEventListener('click', () => {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      prompt: contextualPrompt,
+      prompt: fullPrompt,
       model: modelSourceValue,
-      stream: false,
-      context: messageHistory
+      stream: false
     }),
     signal: abortController.signal
   })
@@ -595,8 +604,22 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
   sendMsg.innerHTML = '<i class="fas fa-stop"></i>';
   NProgress.start();
   
-  const conversationContext = messageHistory.map(msg => `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}`).join('\n');
-  const contextualPrompt = conversationContext + '\nUser: ' + (regenPrompt || 'Please continue') + '\nAssistant:';
+  let systemPrompt = "You are PeteAI, a helpful AI assistant. Remember the full conversation context and refer back to previous messages when relevant.";
+  let fullPrompt = systemPrompt + "\n\n";
+  
+  for (let i = 0; i < messageHistory.length; i++) {
+    const msg = messageHistory[i];
+    if (msg.role === 'user') {
+      fullPrompt += "User: " + msg.content + "\n";
+    } else if (msg.role === 'assistant') {
+      fullPrompt += "Assistant: " + msg.content + "\n";
+    }
+  }
+  
+  if (regenPrompt) {
+    fullPrompt += "User: " + regenPrompt + "\n";
+  }
+  fullPrompt += "Assistant:";
   
   fetch('/api/generate', {
     method: 'POST',
@@ -604,10 +627,9 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      prompt: contextualPrompt,
+      prompt: fullPrompt,
       model: modelSourceValue,
-      stream: false,
-      context: messageHistory
+      stream: false
     }),
     signal: abortController.signal
   })
