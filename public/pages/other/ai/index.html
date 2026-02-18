@@ -27,40 +27,66 @@
     <style>
       .image-preview-container {
         display: none;
-        padding: 6px 12px 0 12px;
+        padding: 4px 15px 0 15px;
         align-items: center;
         gap: 8px;
       }
       .chat-input {
-        flex-direction: column;
+        flex-direction: column !important;
+        align-items: stretch !important;
       }
       .chat-input-row {
         display: flex;
         align-items: center;
-        width: 100%;
-        gap: 6px;
+        padding: 15px;
       }
-      #imageUploadBtn {
-        flex-shrink: 0;
-        width: 36px;
-        height: 36px;
-        border-radius: 50%;
+      .chat-input-row input[type='text'] {
+        flex: 1;
+        padding: 15px;
+        background-color: var(--color-secondary-bg);
+        color: var(--color-accent);
+        border: 1px dashed var(--color-border-light);
+        backdrop-filter: blur(5px);
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        outline: none;
+        margin-right: 5px;
+        font-size: 15px;
+      }
+      .chat-input-row input[type='text']:focus,
+      .chat-input-row input[type='text']:hover {
+        border: 1px dashed var(--color-light);
+      }
+      .chat-input-row input[type='text']::placeholder {
+        color: var(--color-focus);
+        font-size: 15px;
+      }
+      .chat-input-row button {
+        padding: 10px 14px;
+        background-color: var(--color-accent);
+        color: var(--color-pattern-bg);
+        backdrop-filter: blur(5px);
         border: none;
-        background: var(--color-button, #444);
-        color: var(--color-button-text, #fff);
-        font-size: 0.95rem;
+        margin-left: 5px;
+        border-radius: 50%;
         cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: background 0.2s, opacity 0.2s;
+        font-size: 16px;
+        z-index: 1;
+        transition: background-color 0.3s ease;
       }
-      #imageUploadBtn:hover {
-        opacity: 0.8;
+      .chat-input-row button:hover {
+        background-color: var(--color-button-hover);
+        box-shadow: 0 0 10px var(--color-accent);
       }
-      .chat-input.drag-over {
-        outline: 2px dashed var(--color-focus, #aaa);
+      .chat-input-row button:disabled {
+        background-color: var(--color-button-disabled);
+        cursor: default;
+        box-shadow: none;
+      }
+      .chat-input.drag-over .chat-input-row {
+        outline: 2px dashed var(--color-light);
         outline-offset: -4px;
+        border-radius: 20px;
       }
     </style>
   </head>
@@ -94,9 +120,9 @@
       <div class="chat-input">
         <div class="image-preview-container" id="imagePreviewContainer"></div>
         <div class="chat-input-row">
-          <button id="imageUploadBtn" title="Upload image"><i class="fas fa-image"></i></button>
           <input type="file" id="imageUpload" accept="image/*" style="display:none" />
           <input type="text" id="aiInput" placeholder="What would you like to talk about?" autocomplete="off" />
+          <button id="imageUploadBtn" title="Attach image"><i class="fas fa-image"></i></button>
           <button id="sendMsg"><i class="fas fa-arrow-up"></i></button>
         </div>
       </div>
