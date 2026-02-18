@@ -41,19 +41,22 @@
         gap: 6px;
       }
       #imageUploadBtn {
-        background: none;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
         border: none;
-        color: var(--color-focus, #aaa);
-        font-size: 1.1rem;
+        background: var(--color-button, #444);
+        color: var(--color-button-text, #fff);
+        font-size: 0.95rem;
         cursor: pointer;
-        padding: 0 6px;
         display: flex;
         align-items: center;
-        transition: color 0.2s;
-        flex-shrink: 0;
+        justify-content: center;
+        transition: background 0.2s, opacity 0.2s;
       }
       #imageUploadBtn:hover {
-        color: #fff;
+        opacity: 0.8;
       }
       .chat-input.drag-over {
         outline: 2px dashed var(--color-focus, #aaa);
