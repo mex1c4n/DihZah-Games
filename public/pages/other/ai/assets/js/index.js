@@ -23,6 +23,14 @@ const modelDisplayNames = {
   'fast-llama': 'Fast Llama 3B (Optimized)',
   'llama3.2': 'Llama 3.2 3B'
 };
+const modelVisionBase = {
+  'fast-llama': 'llama3.2:3b-instruct-q4_K_M',
+  'llama3.2': 'llama3.2'
+};
+function getModelForRequest(hasImage) {
+  if (hasImage) return modelVisionBase[modelSourceValue] || 'llama3.2:3b-instruct-q4_K_M';
+  return modelSourceValue;
+}
 
 typeWriterElement(modelSelected, modelDisplayNames[modelSourceValue] || modelDisplayNames['fast-llama'], 20);
 
@@ -607,8 +615,9 @@ sendMsg.addEventListener('click', () => {
 
   const requestBody = {
     prompt: conversationPrompt,
-    model: modelSourceValue,
+    model: getModelForRequest(!!imgBase64),
     stream: false,
+    options: { num_ctx: 2048, num_predict: 512 },
     system: "You are a helpful assistant. Always refer back to previous messages in the conversation when relevant. If the user mentions 'past messages' or 'previous numbers' or similar, you MUST look at the conversation history above to find that information."
   };
 
@@ -688,8 +697,9 @@ function regenerateResponse(regenPrompt, oldMessage, attempt = 0) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       prompt: conversationPrompt,
-      model: modelSourceValue,
+      model: getModelForRequest(false),
       stream: false,
+      options: { num_ctx: 2048, num_predict: 512 },
       system: "You are a helpful assistant. Always refer back to previous messages in the conversation when relevant."
     }),
     signal: abortController.signal
