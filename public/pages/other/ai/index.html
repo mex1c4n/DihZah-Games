@@ -21,11 +21,45 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.js"></script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WGJ2192JZY"></script>
     <script>
-      function gtag() {
-        dataLayer.push(arguments);
-      }
+      function gtag() { dataLayer.push(arguments); }
       ((window.dataLayer = window.dataLayer || []), gtag('js', new Date()), gtag('config', 'G-WGJ2192JZY'));
     </script>
+    <style>
+      .image-preview-container {
+        display: none;
+        padding: 6px 12px 0 12px;
+        align-items: center;
+        gap: 8px;
+      }
+      .chat-input {
+        flex-direction: column;
+      }
+      .chat-input-row {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        gap: 6px;
+      }
+      #imageUploadBtn {
+        background: none;
+        border: none;
+        color: var(--color-focus, #aaa);
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 0 6px;
+        display: flex;
+        align-items: center;
+        transition: color 0.2s;
+        flex-shrink: 0;
+      }
+      #imageUploadBtn:hover {
+        color: #fff;
+      }
+      .chat-input.drag-over {
+        outline: 2px dashed var(--color-focus, #aaa);
+        outline-offset: -4px;
+      }
+    </style>
   </head>
   <body>
     <script src="assets/js/index.js" defer="defer"></script>
@@ -44,8 +78,9 @@
         <div class="option">
           <label for="modelSelector"></label>
           <div class="selector" id="modelSelector">
-            <div class="selector-selected">Llama 3.2 3B</div>
+            <div class="selector-selected">Fast Llama 3B (Optimized)</div>
             <div class="selector-options">
+              <div data-value="fast-llama">Fast Llama 3B (Optimized)</div>
               <div data-value="llama3.2">Llama 3.2 3B</div>
             </div>
           </div>
@@ -54,9 +89,13 @@
       <div class="chat-body" id="chatBody"></div>
       <div class="suggestions-container" id="suggestionsContainer"></div>
       <div class="chat-input">
-        <input type="text" id="aiInput" placeholder="What would you like to talk about?" autocomplete="off" />
-        <input type="file" id="imageUpload" accept="image/*" style="display: none" /> 
-        <button id="sendMsg"><i class="fas fa-arrow-up"></i></button>
+        <div class="image-preview-container" id="imagePreviewContainer"></div>
+        <div class="chat-input-row">
+          <button id="imageUploadBtn" title="Upload image"><i class="fas fa-image"></i></button>
+          <input type="file" id="imageUpload" accept="image/*" style="display:none" />
+          <input type="text" id="aiInput" placeholder="What would you like to talk about?" autocomplete="off" />
+          <button id="sendMsg"><i class="fas fa-arrow-up"></i></button>
+        </div>
       </div>
     </div>
     <div class="social-icons">
