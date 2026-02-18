@@ -24,7 +24,7 @@ const modelDisplayNames = {
   'llama3.2': 'Llama 3.2 3B'
 };
 function getModelForRequest(hasImage) {
-  if (hasImage) return 'llama3.2:latest';
+  if (hasImage) return 'llava:7b';
   return modelSourceValue;
 }
 
