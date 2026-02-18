@@ -23,12 +23,8 @@ const modelDisplayNames = {
   'fast-llama': 'Fast Llama 3B (Optimized)',
   'llama3.2': 'Llama 3.2 3B'
 };
-const modelVisionBase = {
-  'fast-llama': 'llama3.2:3b-instruct-q4_K_M',
-  'llama3.2': 'llama3.2'
-};
 function getModelForRequest(hasImage) {
-  if (hasImage) return modelVisionBase[modelSourceValue] || 'llama3.2:3b-instruct-q4_K_M';
+  if (hasImage) return 'llama3.2:latest';
   return modelSourceValue;
 }
 
